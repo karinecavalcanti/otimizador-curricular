@@ -2,8 +2,8 @@
 
 Projeto final de **EEL873 Engenharia de Software** (UFRJ, 2026/2) · Grupo B
 
-**Página do projeto:** https://<usuario>.github.io/otimizador-curricular/
-**Aplicação:** https://<usuario>.github.io/otimizador-curricular/app/
+**Página do projeto:** https://karinecavalcanti.github.io/otimizador-curricular/
+**Aplicação:** https://karinecavalcanti.github.io/otimizador-curricular/app/
 
 ## Membros do grupo
 
@@ -31,10 +31,10 @@ A análise completa, com o motivo de cada escolha, está em [VALOR.md](VALOR.md)
 
 | Documento | Link |
 |---|---|
-| Proposta e valor entregue (página) | https://<usuario>.github.io/otimizador-curricular/ |
+| Proposta e valor entregue (página) | https://karinecavalcanti.github.io/otimizador-curricular/ |
 | Pirâmides de valor B2C e B2B | [VALOR.md](VALOR.md) |
 | Desejos das partes interessadas (MoSCoW) | [DESEJOS.md](DESEJOS.md) |
-| Histórias do usuário | [HISTORIAS.md](HISTORIAS.md) · planilha: *(link da planilha Google)* |
+| Histórias do usuário | [HISTORIAS.md](HISTORIAS.md) · planilha: https://docs.google.com/spreadsheets/d/1sUl3Prt1AgeiSLC0i3bzMumyOUXoAxI_UuP0ZjrdGqE/edit?usp=sharing |
 | Casos de uso (diagrama + descrições) | [CASOS_DE_USO.md](CASOS_DE_USO.md) |
 | Plano do projeto (EAP, cronograma, custos) | [docs/plano-do-projeto.pdf](docs/plano-do-projeto.pdf) |
 | Aplicação (código) | [docs/app/index.html](docs/app/index.html) |
