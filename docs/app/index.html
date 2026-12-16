@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otimizador Curricular</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/700.css">
+<style>
+:root{
+  --bg:#FDF4EE;--grade:#F4E5DB;--ink:#262626;--muted:#6E6466;--card:#fff;
+  --rosa:#F5B5C0;--rosa2:#E8899E;--roxo:#C17FDB;--roxo2:#9B59C4;--lav:#EFE2F7;--cinza:#E4DEDB;
+  --ok:#3F9152;--aviso:#C97A12;--erro:#D2394C;
+  --t-obrig:#C17FDB;--t-elet:#F09AB0;--t-livre:#F2C35B;--t-hum:#7FC4B8;
+  --n1:#7CB342;--n2:#42A5F5;--n3:#FDD835;--n4:#FB8C00;--n5:#E53935;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);background-image:linear-gradient(var(--grade) 1px,transparent 1px),linear-gradient(90deg,var(--grade) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:15px/1.45 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,h4{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.4px;margin:0;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--roxo2)}
+.topo{display:flex;align-items:center;gap:28px;padding:24px 32px 8px;max-width:1440px;margin:0 auto}
+.marca h1{font-size:56px;line-height:.88}
+.marca h1 b{display:block}
+.marca h1 span{display:block;font-weight:400}
+.marca p{margin:10px 0 0;color:var(--muted);max-width:430px}
+.ilustra{width:150px;flex:none}
+.estado-topo{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pilula{display:inline-flex;gap:8px;align-items:center;border:2px solid var(--ink);border-radius:999px;background:#fff;padding:5px 14px;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+nav{max-width:1440px;margin:10px auto 0;padding:0 32px;display:flex;gap:10px;flex-wrap:wrap}
+nav button{font:700 18px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.6px;padding:9px 16px;border:2px solid var(--ink);background:#fff;border-radius:999px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s}
+nav button:hover{transform:translate(-1px,-1px)}
+nav button.on{background:var(--roxo);color:#fff}
+nav .badge{display:inline-block;min-width:20px;padding:2px 6px;margin-left:6px;border-radius:999px;background:var(--erro);color:#fff;font:700 12px "DM Sans",sans-serif}
+main{max-width:1440px;margin:0 auto;padding:22px 32px 40px}
+body>footer{max-width:1440px;margin:0 auto;padding:0 32px 30px;color:var(--muted);font-size:13px}
+.box{background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:18px 20px;margin-bottom:24px}
+.box>h2{font-size:26px;margin-bottom:4px}
+.box>.lead{margin:0 0 14px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
+.btn:hover{background:var(--lav)}
+.btn.pri{background:var(--roxo);color:#fff}
+.btn.pri:hover{background:var(--roxo2)}
+.btn.rosa{background:var(--rosa)}
+.btn.mini{padding:2px 8px;font-size:12px;box-shadow:none;border-width:1.5px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--muted)}
+.peq{font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:999px;padding:3px 11px;background:#fff;font-size:13px;margin:3px 4px 3px 0;cursor:pointer;user-select:none}
+.chip.feita{background:var(--roxo);color:#fff;border-color:var(--roxo2)}
+.chip.eq{background:var(--lav);border-style:dashed}
+.chip.atrasada{border-color:var(--erro);box-shadow:inset 0 0 0 1.5px var(--erro)}
+.chip.nosem{background:#FFE89A}
+.chip.inc::after{content:"!";display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--aviso);color:#fff;font-weight:700;font-size:11px}
+.chip.off{cursor:default}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
+.n1{background:var(--n1)}.n2{background:var(--n2)}.n3{background:var(--n3)}.n4{background:var(--n4)}.n5{background:var(--n5)}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:11.5px;font-weight:700;border:1.5px solid var(--ink)}
+.tg-obrigatoria{background:var(--t-obrig);color:#fff}.tg-eletiva{background:var(--t-elet)}.tg-livre{background:var(--t-livre)}.tg-humana{background:var(--t-hum)}
+.tag.garg{background:var(--erro);color:#fff;border-color:var(--erro)}
+.tag.dif{background:#fff;color:var(--n5);border-color:var(--n5)}
+.tempo{display:inline-block;background:#F7D9A8;border-radius:4px;padding:0 6px;font-size:12px;font-weight:700}
+label.campo{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+label.campo input,label.campo select{border:2px solid var(--ink);border-radius:6px;padding:6px 8px;background:#fff;font-weight:400;font-size:15px}
+.campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+input[type=checkbox]{accent-color:var(--roxo2);width:16px;height:16px}
+
+/* progresso */
+.barra-lin{display:grid;grid-template-columns:130px 1fr 120px;gap:12px;align-items:center;margin:10px 0}
+.barra-lin b{font-family:"Barlow Condensed",sans-serif;font-size:19px;text-transform:uppercase}
+.barra{height:20px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.barra i{display:block;height:100%;border-right:2px solid var(--ink)}
+.barra i[style*="width:0"]{border:0}
+.barra-lin .num{text-align:right;font-weight:700}
+.kpi{border:2px solid var(--ink);background:#fff;padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+.kpi h4{font-size:15px;color:var(--muted)}
+.kpi .v{font:700 40px/1.05 "Barlow Condensed",sans-serif}
+.kpi .s{font-size:13px;color:var(--muted)}
+.kpi.ruim{background:#FDE3E6}
+.kpi.bom{background:#E8F4EA}
+.periodo-lin{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:start;padding:5px 0;border-bottom:1px dashed var(--cinza)}
+.periodo-lin>b{font:700 20px "Barlow Condensed",sans-serif;padding-top:3px}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}
+.legenda span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:14px;height:14px;border:1.5px solid var(--ink);border-radius:3px}
+
+/* alertas */
+.alerta{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:9px 12px;border:2px solid var(--ink);border-radius:6px;margin-bottom:8px;background:#fff}
+.alerta .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.alerta.erro{background:#FDE7EA}.alerta.erro .ic{background:var(--erro)}
+.alerta.aviso{background:#FFF3DC}.alerta.aviso .ic{background:var(--aviso)}
+.alerta.ok{background:#EAF5EC}.alerta.ok .ic{background:var(--ok)}
+.alerta.info{background:var(--lav)}.alerta.info .ic{background:var(--roxo2)}
+.alerta small{display:block;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.5px;color:var(--muted)}
+
+/* montar grade */
+.montar{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start}
+.seletor{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.seletor input[type=search]{width:100%;border:2px solid var(--ink);border-radius:6px;padding:7px 10px;margin:6px 0 10px}
+.grupo h4{font-size:15px;margin:12px 0 4px;color:var(--roxo2)}
+.opc{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--cinza)}
+.opc .nm{font-weight:700;font-size:14px;line-height:1.2}
+.opc .mt{font-size:12px;color:var(--muted)}
+.opc.na{opacity:.85}
+.medidores{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.medidor{border:2px solid var(--ink);padding:10px 12px;background:#fff}
+.medidor b{font:700 30px/1 "Barlow Condensed",sans-serif}
+.medidor .barra{height:12px;margin-top:6px}
+.quadro{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);gap:12px;overflow-x:auto;padding:14px;background:#2E2A33;border-radius:12px;border:2px solid var(--ink)}
+.col{background:#3A3540;border-radius:8px;padding:8px;min-height:200px}
+.col h5{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;color:#fff;font:700 14px "DM Sans",sans-serif}
+.col h5 .d{background:#5B5FC7;border-radius:4px;padding:1px 7px;font-size:12px}
+.col h5 .c{color:#bbb;font-weight:400;font-size:12px}
+.cartao{background:#4A4452;color:#fff;border-radius:7px;padding:8px 9px;margin-bottom:8px;border:2px solid transparent;font-size:13px}
+.cartao .t{display:flex;gap:6px;align-items:center;font-weight:700;line-height:1.2}
+.cartao .m{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.cartao .m span{font-size:11px;border-radius:3px;padding:0 5px;background:#6A6272}
+.cartao .m .tempo{background:#B9773A;color:#fff}
+.cartao .m .tp-obrigatoria{background:var(--roxo2)}.cartao .m .tp-eletiva{background:var(--rosa2)}.cartao .m .tp-livre{background:#B58A22}.cartao .m .tp-humana{background:#3E8C80}
+.cartao .b{display:flex;gap:4px;margin-top:7px}
+.cartao .b button{background:#5E5766;border:0;color:#fff;border-radius:4px;padding:2px 7px;font-size:11px;cursor:pointer}
+.cartao .b button:hover{background:var(--roxo2)}
+.cartao.choque{border-color:#FF4D5E;box-shadow:0 0 0 3px rgba(255,77,94,.35)}
+.vazio{color:#9a92a2;font-size:12px;text-align:center;padding:16px 4px;border:1.5px dashed #5d5664;border-radius:6px}
+
+/* previsão */
+.planos{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.plano{border:2px solid var(--ink);background:#fff;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column}
+.plano header{background:var(--roxo);color:#fff;padding:8px 12px;border-bottom:2px solid var(--ink)}
+.plano header h3{font-size:21px}
+.plano header p{margin:0;font-size:12.5px;opacity:.95}
+.plano ul{list-style:none;margin:0;padding:8px 12px;flex:1}
+.plano li{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dotted var(--cinza);font-size:13.5px}
+.plano li.rep span.n{text-decoration:line-through;color:var(--erro)}
+.plano li .sq{width:12px;height:12px;border-radius:3px;border:1.5px solid var(--ink)}
+.plano footer{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;border-top:2px solid var(--ink);font-size:12.5px;background:#FBF6F2}
+.banner{border:2px solid var(--ink);padding:16px 20px;margin-bottom:20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;box-shadow:5px 5px 0 var(--ink)}
+.banner .grande{font:700 46px/1 "Barlow Condensed",sans-serif}
+.banner.bom{background:#E8F4EA}.banner.ruim{background:#FDE3E6}.banner.neutro{background:var(--lav)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 14px;cursor:pointer;font-weight:700}
+.seg button.on{background:var(--roxo);color:#fff}
+
+/* mapa */
+.mapa-wrap{overflow:auto;border:2px solid var(--ink);background:#FFFDFB;border-radius:6px}
+.mapa-wrap svg{display:block}
+.no{cursor:pointer}
+.no text{font:600 11.5px "DM Sans",sans-serif;pointer-events:none}
+.detalhe{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px}
+.detalhe ul{margin:4px 0 0;padding-left:18px}
+
+/* eletivas */
+.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.carta{border:2px solid var(--ink);padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.carta.sug{background:#FFF0F3;box-shadow:4px 4px 0 var(--rosa2)}
+.carta.feita{background:#F3EBF8}
+.carta h4{font:700 15px "DM Sans",sans-serif;text-transform:none;letter-spacing:0}
+.st{font-size:12.5px;font-weight:700}
+.st.ok{color:var(--ok)}.st.av{color:var(--aviso)}.st.er{color:var(--erro)}.st.fe{color:var(--roxo2)}
+.area-tit{display:flex;align-items:center;gap:10px;margin:18px 0 8px}
+.area-tit h3{font-size:22px}
+.interesses .chip.on{background:var(--rosa);font-weight:700}
+
+/* modal e toast */
+.modal{position:fixed;inset:0;background:rgba(38,38,38,.45);display:grid;place-items:center;z-index:50;padding:20px}
+.modal[hidden]{display:none}
+.janela{background:#fff;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:20px 22px}
+.janela h2{font-size:28px;margin-bottom:6px}
+.janela .rodape{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.linha-ck{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--cinza)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:90vw}
+#toast.on{opacity:1}
+table.t{border-collapse:collapse;width:100%;font-size:13.5px}
+table.t td,table.t th{border-bottom:1px solid var(--cinza);padding:5px 6px;text-align:left}
+.slot-lin{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:6px}
+.slot-lin select,.slot-lin input{border:2px solid var(--ink);border-radius:6px;padding:5px}
+@media (max-width:1000px){.montar,.grid2,.grid3,.detalhe{grid-template-columns:1fr}.grid4,.medidores{grid-template-columns:1fr 1fr}.seletor{position:static;max-height:none}.ilustra{display:none}.marca h1{font-size:42px}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <h1><b>Otimizador</b><span>Curricular</span></h1>
+    <p>Monte a grade do semestre, confira as regras e veja quando você forma.</p>
+  </div>
+  <svg class="ilustra" viewBox="0 0 170 125" aria-hidden="true">
+    <g stroke="#262626" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="8" y="8" width="96" height="68" rx="7" fill="#C17FDB"/>
+      <rect x="17" y="16" width="78" height="51" rx="3" fill="#3A3340"/>
+      <path d="M48 76l-6 15h28l-6-15z" fill="#F5B5C0"/>
+      <rect x="118" y="20" width="42" height="84" rx="5" fill="#F5B5C0"/>
+      <rect x="126" y="30" width="26" height="7" rx="2" fill="#C17FDB"/>
+      <rect x="126" y="43" width="26" height="7" rx="2" fill="#C17FDB"/>
+      <circle cx="139" cy="88" r="5" fill="#fff"/>
+      <rect x="10" y="98" width="94" height="16" rx="3" fill="#F5B5C0"/>
+    </g>
+    <path d="M27 29h34M27 40h48M27 51h26" stroke="#F5B5C0" stroke-width="5" stroke-linecap="round"/>
+    <path d="M18 103h78M18 109h78" stroke="#262626" stroke-width="1.6" stroke-dasharray="5 3"/>
+  </svg>
+  <div class="estado-topo" id="estadoTopo"></div>
+</header>
+<nav id="abas"></nav>
+<main id="conteudo"></main>
+<footer>Otimizador Curricular · dados da grade: <i>Disciplinas_v2.xlsx</i> · horários: grade horária ECI do SIGA 2025.1 (ímpar) e 2025.2 (par) · seus dados ficam só neste navegador.</footer>
+<div id="modal" class="modal" hidden></div>
+<div id="toast"></div>
+<input type="file" id="arquivo" accept=".xlsx,.xls,.csv,.txt,.pdf,.json" hidden>
+<input type="file" id="arquivoGrade" accept=".xlsx,.xls,.json" hidden>
+
+<script>
+"use strict";
+/* ================================================================
+   DADOS EMBUTIDOS (vindos de Disciplinas_v2.xlsx e dos alunos exemplo)
+   ================================================================ */
+const GRADE_PADRAO = {"disciplinas":[{"nome":"Alg Prog","tipo":"obrigatoria","periodo":1,"oferta":"impar","creditos":5,"nivel":5,"unificada":false,"periodo_minimo":null},{"nome":"Cálculo I","tipo":"obrigatoria","periodo":1,"oferta":"ambos","creditos":6,"nivel":3,"unificada":true,"periodo_minimo":null},{"nome":"Física I","tipo":"obrigatoria","periodo":1,"oferta":"ambos","creditos":4,"nivel":3,"unificada":true,"periodo_minimo":null},{"nome":"Circuitos Lógicos","tipo":"obrigatoria","periodo":1,"oferta":"ambos","creditos":5,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Intro ECI","tipo":"obrigatoria","periodo":1,"oferta":"impar","creditos":2,"nivel":2,"unificada":false,"periodo_minimo":null},{"nome":"Fisexp I","tipo":"obrigatoria","periodo":1,"oferta":"ambos","creditos":1,"nivel":1,"unificada":true,"periodo_minimo":null},{"nome":"Ling Prog","tipo":"obrigatoria","periodo":2,"oferta":"par","creditos":5,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Alg Lin","tipo":"obrigatoria","periodo":2,"oferta":"ambos","creditos":4,"nivel":2,"unificada":true,"periodo_minimo":null},{"nome":"Sistemas Digitais","tipo":"obrigatoria","periodo":2,"oferta":"par","creditos":5,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Cálculo II","tipo":"obrigatoria","periodo":2,"oferta":"ambos","creditos":4,"nivel":3,"unificada":true,"periodo_minimo":null},{"nome":"Física II","tipo":"obrigatoria","periodo":2,"oferta":"ambos","creditos":4,"nivel":4,"unificada":true,"periodo_minimo":null},{"nome":"Fisexp II","tipo":"obrigatoria","periodo":2,"oferta":"ambos","creditos":1,"nivel":2,"unificada":true,"periodo_minimo":null},{"nome":"Física III","tipo":"obrigatoria","periodo":3,"oferta":"ambos","creditos":4,"nivel":5,"unificada":true,"periodo_minimo":null},{"nome":"Estrutura de Dados","tipo":"obrigatoria","periodo":3,"oferta":"impar","creditos":5,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Cálculo III","tipo":"obrigatoria","periodo":3,"oferta":"ambos","creditos":4,"nivel":5,"unificada":true,"periodo_minimo":null},{"nome":"Arq Comp","tipo":"obrigatoria","periodo":3,"oferta":"ambos","creditos":5,"nivel":2,"unificada":false,"periodo_minimo":null},{"nome":"Teo Comp","tipo":"obrigatoria","periodo":3,"oferta":"impar","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Fisexp III","tipo":"obrigatoria","periodo":3,"oferta":"ambos","creditos":1,"nivel":4,"unificada":true,"periodo_minimo":null},{"nome":"Fisexp IV","tipo":"obrigatoria","periodo":4,"oferta":"ambos","creditos":1,"nivel":2,"unificada":true,"periodo_minimo":null},{"nome":"Probest","tipo":"obrigatoria","periodo":4,"oferta":"par","creditos":4,"nivel":5,"unificada":false,"periodo_minimo":null},{"nome":"Teoria dos Grafos","tipo":"obrigatoria","periodo":4,"oferta":"par","creditos":4,"nivel":4,"unificada":false,"periodo_minimo":null},{"nome":"Cálculo IV","tipo":"obrigatoria","periodo":4,"oferta":"ambos","creditos":4,"nivel":4,"unificada":true,"periodo_minimo":null},{"nome":"Comp Soc","tipo":"obrigatoria","periodo":4,"oferta":"par","creditos":4,"nivel":2,"unificada":false,"periodo_minimo":null},{"nome":"Química","tipo":"obrigatoria","periodo":4,"oferta":"ambos","creditos":4,"nivel":1,"unificada":true,"periodo_minimo":null},{"nome":"Física IV","tipo":"obrigatoria","periodo":4,"oferta":"ambos","creditos":4,"nivel":4,"unificada":true,"periodo_minimo":null},{"nome":"Sistemas Operacionais","tipo":"obrigatoria","periodo":5,"oferta":"ambos","creditos":5,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Redes 1","tipo":"obrigatoria","periodo":5,"oferta":"impar","creditos":4,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Log Mat","tipo":"obrigatoria","periodo":5,"oferta":"impar","creditos":4,"nivel":4,"unificada":false,"periodo_minimo":null},{"nome":"Banco de Dados","tipo":"obrigatoria","periodo":5,"oferta":"ambos","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Alg Lin Comp","tipo":"obrigatoria","periodo":5,"oferta":"impar","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Quimexp","tipo":"obrigatoria","periodo":5,"oferta":"ambos","creditos":2,"nivel":4,"unificada":true,"periodo_minimo":null},{"nome":"Engenharia de Software","tipo":"obrigatoria","periodo":6,"oferta":"par","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Inteligência Comp","tipo":"obrigatoria","periodo":6,"oferta":"par","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Telecom","tipo":"obrigatoria","periodo":6,"oferta":"par","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Redes II","tipo":"obrigatoria","periodo":6,"oferta":"par","creditos":4,"nivel":4,"unificada":false,"periodo_minimo":null},{"nome":"Otimização","tipo":"obrigatoria","periodo":6,"oferta":"par","creditos":4,"nivel":5,"unificada":false,"periodo_minimo":null},{"nome":"Comp Gráfica","tipo":"obrigatoria","periodo":7,"oferta":"impar","creditos":4,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Programação Avançada","tipo":"obrigatoria","periodo":7,"oferta":"impar","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Sistemas Distribuídos","tipo":"obrigatoria","periodo":7,"oferta":"impar","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Gestão de Conhecimento","tipo":"obrigatoria","periodo":7,"oferta":"ambos","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Comp de Alto Desemp","tipo":"obrigatoria","periodo":7,"oferta":"impar","creditos":3,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Qualidade de Software","tipo":"obrigatoria","periodo":8,"oferta":"par","creditos":4,"nivel":4,"unificada":false,"periodo_minimo":null},{"nome":"Empreendedorismo","tipo":"obrigatoria","periodo":8,"oferta":"par","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Construção de BD","tipo":"obrigatoria","periodo":8,"oferta":"par","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Tóp Ciência de Dados: Estrutura de Dados","tipo":"eletiva","periodo":null,"oferta":"impar","creditos":4,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Redes Neurais","tipo":"eletiva","periodo":null,"oferta":"impar","creditos":4,"nivel":4,"unificada":false,"periodo_minimo":null},{"nome":"Otimização em Grafos","tipo":"eletiva","periodo":null,"oferta":"impar","creditos":4,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Big Data","tipo":"eletiva","periodo":null,"oferta":"impar","creditos":4,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Software para Smartphone","tipo":"eletiva","periodo":null,"oferta":"ambos","creditos":4,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Mineração de Dados","tipo":"eletiva","periodo":null,"oferta":"impar","creditos":5,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Intro. ao Aprendizado de Máquina","tipo":"eletiva","periodo":null,"oferta":"ambos","creditos":4,"nivel":2,"unificada":false,"periodo_minimo":null},{"nome":"IA","tipo":"eletiva","periodo":null,"oferta":"ambos","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Proc Voz","tipo":"eletiva","periodo":null,"oferta":"ambos","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Comp 3","tipo":"eletiva","periodo":null,"oferta":"impar","creditos":4,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Trabalho do Futuro","tipo":"eletiva","periodo":null,"oferta":"impar","creditos":5,"nivel":2,"unificada":false,"periodo_minimo":null},{"nome":"Novas Mídias","tipo":"eletiva","periodo":null,"oferta":"ambos","creditos":4,"nivel":2,"unificada":false,"periodo_minimo":null},{"nome":"Grafos de Interseção","tipo":"eletiva","periodo":null,"oferta":"par","creditos":4,"nivel":4,"unificada":false,"periodo_minimo":null},{"nome":"Novos Modelos de Negócio","tipo":"eletiva","periodo":null,"oferta":"par","creditos":4,"nivel":1,"unificada":false,"periodo_minimo":null},{"nome":"Tópicos Especiais em BD","tipo":"eletiva","periodo":null,"oferta":"par","creditos":4,"nivel":3,"unificada":false,"periodo_minimo":null},{"nome":"Top Esp em ECI (Compiladores)","tipo":"eletiva","periodo":null,"oferta":"par","creditos":4,"nivel":4,"unificada":false,"periodo_minimo":null},{"nome":"Tópicos Especiais em SD","tipo":"eletiva","periodo":null,"oferta":"par","creditos":4,"nivel":2,"unificada":false,"periodo_minimo":null},{"nome":"Projeto de Graduação","tipo":"obrigatoria","periodo":10,"oferta":"ambos","creditos":4,"nivel":2,"unificada":false,"periodo_minimo":8}],"prerequisitos":[["Sistemas Digitais","Circuitos Lógicos"],["Cálculo II","Cálculo I"],["Física II","Cálculo I"],["Física II","Física I"],["Fisexp II","Fisexp I"],["Fisexp II","Física I"],["Física III","Cálculo II"],["Física III","Física I"],["Estrutura de Dados","Alg Lin"],["Estrutura de Dados","Alg Prog"],["Cálculo III","Cálculo II"],["Fisexp III","Fisexp II"],["Fisexp IV","Fisexp III"],["Teoria dos Grafos","Estrutura de Dados"],["Cálculo IV","Cálculo II"],["Comp Soc","Intro ECI"],["Física IV","Física III"],["Alg Lin Comp","Alg Lin"],["Alg Lin Comp","Cálculo III"],["Otimização","Alg Lin"],["Otimização","Alg Prog"],["Otimização","Cálculo III"],["Programação Avançada","Estrutura de Dados"],["Programação Avançada","Ling Prog"],["Qualidade de Software","Engenharia de Software"],["Construção de BD","Banco de Dados"],["Tóp Ciência de Dados: Estrutura de Dados","Estrutura de Dados"],["Redes Neurais","Alg Lin"],["Redes Neurais","Cálculo II"],["Big Data","Ling Prog"],["Comp 3","Probest"]],"horarios":[["Física II","QUA",15,17],["Física II","SEX",15,17],["Física III","QUA",15,17],["Física III","SEX",15,17],["Física IV","QUA",10,12],["Física IV","SEX",10,12],["Comp 3","TER",13,15],["Comp 3","QUI",13,15],["Cálculo I","SEG",10,12,"11604","impar","Calc 1 [Unif][10-12] ECA ECI"],["Cálculo I","QUA",10,12,"11604","impar","Calc 1 [Unif][10-12] ECA ECI"],["Cálculo I","SEX",10,12,"11604","impar","Calc 1 [Unif][10-12] ECA ECI"],["Cálculo I","SEG",15,17,"11662","impar","Calc 1 [Unif][15-17] POLI"],["Cálculo I","QUA",15,17,"11662","impar","Calc 1 [Unif][15-17] POLI"],["Cálculo I","SEX",15,17,"11662","impar","Calc 1 [Unif][15-17] POLI"],["Cálculo I","SEG",15,17,"11655","impar","Calc 1 [Unif][15-17] Semipresencial POLI"],["Cálculo I","QUA",15,17,"11655","impar","Calc 1 [Unif][15-17] Semipresencial POLI"],["Cálculo I","SEX",15,17,"11655","impar","Calc 1 [Unif][15-17] Semipresencial POLI"],["Circuitos Lógicos","TER",10,12,"3993","impar","Circuitos Lógicos ECI1"],["Circuitos Lógicos","TER",13,15,"3993","impar","Circuitos Lógicos ECI1"],["Circuitos Lógicos","QUI",10,12,"3993","impar","Circuitos Lógicos ECI1"],["Circuitos Lógicos","TER",15,17,"3994","impar","Circuitos Lógicos ECI2"],["Circuitos Lógicos","TER",10,12,"3994","impar","Circuitos Lógicos ECI2"],["Circuitos Lógicos","QUI",10,12,"3994","impar","Circuitos Lógicos ECI2"],["Alg Prog","SEG",13,15,"16302","impar","Alg e Prog ECI/ECA"],["Alg Prog","QUA",13,15,"16302","impar","Alg e Prog ECI/ECA"],["Alg Prog","SEX",13,15,"16302","impar","Alg e Prog ECI/ECA"],["Intro ECI","QUI",13,15,"16303","impar","Intro ECI"],["Fisexp I","TER",8,10,"11410","impar","Fisexp I ECI1+ECA1"],["Fisexp I","QUA",15,17,"11871","impar","Fisexp I IQ1+ECI2"],["Fisexp I","QUA",15,17,"11873","impar","Fisexp I IQ2+ECI3"],["Física I","QUA",8,10,"6478","impar","Física I-A EMA1+ECI1+ECA1"],["Física I","SEX",8,10,"6478","impar","Física I-A EMA1+ECI1+ECA1"],["Alg Lin","TER",10,12,"14740","impar","Alg Lin [Unif][10-12] EPT/ECI/BCMT"],["Alg Lin","QUI",10,12,"14740","impar","Alg Lin [Unif][10-12] EPT/ECI/BCMT"],["Fisexp II","QUA",8,10,"9628","impar","Fisexp II ECI1+NTA2"],["Arq Comp","TER",13,15,"4237","impar","Arq Comp EEL/ECI"],["Arq Comp","QUI",12,15,"4237","impar","Arq Comp EEL/ECI"],["Estrutura de Dados","TER",15,17,"16323","impar","Estruturas de Dados ECI"],["Estrutura de Dados","QUI",15,17,"16323","impar","Estruturas de Dados ECI"],["Fisexp III","SEG",15,17,"9927","impar","Fisexp III ECI1"],["Fisexp III","SEG",15,17,"9929","impar","Fisexp III EMA1+ECI2"],["Teo Comp","TER",8,10,"4310","impar","Teoria da Computação EEL/ECI"],["Teo Comp","QUI",8,10,"4310","impar","Teoria da Computação EEL/ECI"],["Fisexp IV","SEG",15,17,"10794","impar","Fisexp IV ECI1+EMA1+IF1"],["Química","TER",10,12,"9746","impar","Química EE/ECI/EA1"],["Química","QUI",10,12,"9746","impar","Química EE/ECI/EA1"],["Banco de Dados","SEG",8,10,"4290","impar","Banco de Dados EEL/ECI"],["Banco de Dados","SEX",7,10,"4290","impar","Banco de Dados EEL/ECI"],["Alg Lin Comp","TER",8,10,"16325","impar","Alg Lin Computacional ECI"],["Alg Lin Comp","QUI",8,10,"16325","impar","Alg Lin Computacional ECI"],["Log Mat","TER",10,12,"16324","impar","Lógica Matemática ECI"],["Log Mat","QUI",10,12,"16324","impar","Lógica Matemática ECI"],["Quimexp","QUA",13,17,"9773","impar","Química Exp EE/ECI/EE1"],["Redes 1","SEG",10,12,"4300","impar","Redes I EEL/ECI"],["Redes 1","QUA",10,13,"4300","impar","Redes I EEL/ECI"],["Sistemas Operacionais","TER",15,18,"4282","impar","Sistemas Operacionais EL1"],["Sistemas Operacionais","QUI",15,17,"4282","impar","Sistemas Operacionais EL1"],["Comp de Alto Desemp","SEX",8,12,"16334","impar","Comp Alto Desempenho ECI"],["Gestão de Conhecimento","SEG",13,15,"17085","impar","Gestão de Conhecimento I Semipres ECI"],["Gestão de Conhecimento","QUA",13,15,"17085","impar","Gestão de Conhecimento I Semipres ECI"],["Sistemas Distribuídos","TER",10,12,"16331","impar","Sistemas Distribuídos ECI"],["Sistemas Distribuídos","QUI",10,12,"16331","impar","Sistemas Distribuídos ECI"],["Comp Gráfica","TER",15,17,"16332","impar","Computação Gráfica ECI"],["Comp Gráfica","QUI",15,17,"16332","impar","Computação Gráfica ECI"],["Programação Avançada","SEG",15,17,"16333","impar","Programação Avançada EEL/ECI"],["Programação Avançada","SEX",15,17,"16333","impar","Programação Avançada EEL/ECI"],["Big Data","SEG",10,12,"16338","impar","Big Data"],["Big Data","QUA",10,12,"16338","impar","Big Data"],["Mineração de Dados","TER",10,12,"16340","impar","Mineração de Dados ECI"],["Mineração de Dados","QUI",10,13,"16340","impar","Mineração de Dados ECI"],["Trabalho do Futuro","SEG",13,17,"16336","impar","Trabalho do Futuro ECI"],["IA","SEG",10,12,"4292","impar","IA EEL/ECI"],["IA","SEX",10,12,"4292","impar","IA EEL/ECI"],["Intro. ao Aprendizado de Máquina","TER",15,17,"4317","impar","Intro Aprendizado de Máquina EEL/ECI"],["Intro. ao Aprendizado de Máquina","QUI",15,17,"4317","impar","Intro Aprendizado de Máquina EEL/ECI"],["Novas Mídias","TER",13,15,"4325","impar","Novas Mídias EEL/ECI"],["Novas Mídias","QUI",13,15,"4325","impar","Novas Mídias EEL/ECI"],["Otimização em Grafos","TER",8,10,"16335","impar","Otimização em Grafos"],["Otimização em Grafos","QUI",8,10,"16335","impar","Otimização em Grafos"],["Proc Voz","TER",13,15,"4331","impar","Processamento de Voz EEL/ECI"],["Proc Voz","QUI",13,15,"4331","impar","Processamento de Voz EEL/ECI"],["Redes Neurais","TER",15,17,"4334","impar","Redes Neurais EEL/ECI"],["Redes Neurais","QUI",15,17,"4334","impar","Redes Neurais EEL/ECI"],["Software para Smartphone","SEG",13,15,"4328","impar","Software p/ Smartphone"],["Software para Smartphone","QUA",13,15,"4328","impar","Software p/ Smartphone"],["Software para Smartphone","TER",8,10,"16339","impar","Software p/ Smartphone (ECI)"],["Software para Smartphone","QUI",8,10,"16339","impar","Software p/ Smartphone (ECI)"],["Tóp Ciência de Dados: Estrutura de Dados","TER",15,17,"14694","impar","Tóp Ciência de Dados: Estrutura de Dados"],["Tóp Ciência de Dados: Estrutura de Dados","QUI",15,17,"14694","impar","Tóp Ciência de Dados: Estrutura de Dados"],["Cálculo I","SEG",8,10,"14915","par","Calc 1 [Unif][08-10] Semipresencial"],["Cálculo I","QUA",8,10,"14915","par","Calc 1 [Unif][08-10] Semipresencial"],["Cálculo I","SEX",8,10,"14915","par","Calc 1 [Unif][08-10] Semipresencial"],["Cálculo I","SEG",15,17,"14946","par","Calc 1 [Unif][15-17] Semi"],["Cálculo I","QUA",15,17,"14946","par","Calc 1 [Unif][15-17] Semi"],["Cálculo I","SEX",15,17,"14946","par","Calc 1 [Unif][15-17] Semi"],["Circuitos Lógicos","TER",15,17,"9253","par","Circuitos Lógicos ECA2"],["Circuitos Lógicos","TER",10,12,"9253","par","Circuitos Lógicos ECA2"],["Circuitos Lógicos","QUI",10,12,"9253","par","Circuitos Lógicos ECA2"],["Fisexp I","QUA",15,17,"15589","par","Fisexp I NTA2+ECI1"],["Física I","QUA",15,17,"14723","par","Física I-A EQG+QAT3"],["Física I","SEX",15,17,"14723","par","Física I-A EQG+QAT3"],["Física I","QUA",8,10,"14709","par","Física I-A NTA1+ECI1+EMA1"],["Física I","SEX",8,10,"14709","par","Física I-A NTA1+ECI1+EMA1"],["Alg Lin","TER",10,12,"15988","par","AlgLin [Unif][10-12] EP/EPT/ECI"],["Alg Lin","QUI",10,12,"15988","par","AlgLin [Unif][10-12] EP/EPT/ECI"],["Alg Lin","TER",15,17,"16099","par","AlgLin [Unif][15-17] EE/ECI/EQ/QI"],["Alg Lin","QUI",15,17,"16099","par","AlgLin [Unif][15-17] EE/ECI/EQ/QI"],["Cálculo II","QUA",8,10,"15013","par","Calc 2 [Unif][08-10] POLI/Nano"],["Cálculo II","SEX",8,10,"15013","par","Calc 2 [Unif][08-10] POLI/Nano"],["Cálculo II","QUA",10,12,"15041","par","Calc 2 [Unif][10-12] POLI"],["Cálculo II","SEX",10,12,"15041","par","Calc 2 [Unif][10-12] POLI"],["Cálculo II","QUA",15,17,"15135","par","Calc 2 [Unif][15-17] Semipresencial"],["Cálculo II","SEX",15,17,"15135","par","Calc 2 [Unif][15-17] Semipresencial"],["Fisexp II","QUI",15,17,"14764","par","Fisexp II ECI2"],["Fisexp II","SEG",8,10,"14736","par","Fisexp II EN2+ECI1"],["Ling Prog","SEG",8,10,"11549","par","Linguagem de Programação ECI"],["Ling Prog","SEX",8,12,"11549","par","Linguagem de Programação ECI"],["Sistemas Digitais","TER",8,10,"9323","par","Sistemas Digitais ECI1"],["Sistemas Digitais","TER",13,15,"9323","par","Sistemas Digitais ECI1"],["Sistemas Digitais","QUI",8,10,"9323","par","Sistemas Digitais ECI1"],["Sistemas Digitais","TER",15,17,"9328","par","Sistemas Digitais ECI2"],["Sistemas Digitais","TER",8,10,"9328","par","Sistemas Digitais ECI2"],["Sistemas Digitais","QUI",8,10,"9328","par","Sistemas Digitais ECI2"],["Arq Comp","TER",13,15,"9329","par","Arq Comp EEL/ECI"],["Arq Comp","QUI",12,15,"9329","par","Arq Comp EEL/ECI"],["Cálculo III","TER",13,15,"15370","par","Calc 3 [Unif][13-15] Semipresencial"],["Cálculo III","QUI",13,15,"15370","par","Calc 3 [Unif][13-15] Semipresencial"],["Cálculo III","TER",15,17,"15455","par","Calc 3 [Unif][15-17] EE/EL/ECI/ECA"],["Cálculo III","QUI",15,17,"15455","par","Calc 3 [Unif][15-17] EE/EL/ECI/ECA"],["Fisexp III","SEX",15,17,"14994","par","Fisexp III ECI1"],["Cálculo IV","QUA",13,15,"16585","par","Calc 4 [Unif][13-15] POLI/EQ/Nano"],["Cálculo IV","SEX",13,15,"16585","par","Calc 4 [Unif][13-15] POLI/EQ/Nano"],["Cálculo IV","QUA",15,17,"15839","par","Calc 4 [Unif][15-17] POLI/EQ/Nano"],["Cálculo IV","SEX",15,17,"15839","par","Calc 4 [Unif][15-17] POLI/EQ/Nano"],["Probest","TER",15,17,"16282","par","Estat e Mod Probab ECI"],["Probest","QUI",15,17,"16282","par","Estat e Mod Probab ECI"],["Teoria dos Grafos","SEG",13,15,"16048","par","Teoria dos Grafos ECI"],["Teoria dos Grafos","QUA",13,15,"16048","par","Teoria dos Grafos ECI"],["Comp Soc","TER",13,15,"16042","par","Computador e Sociedade ECI"],["Comp Soc","QUI",13,15,"16042","par","Computador e Sociedade ECI"],["Fisexp IV","SEG",15,17,"14778","par","Fisexp IV ECI1"],["Fisexp IV","SEX",13,15,"14805","par","Fisexp IV IF3+FM3"],["Química","TER",8,10,"5455","par","Química EE/EC1/ECI"],["Química","QUI",8,10,"5455","par","Química EE/EC1/ECI"],["Banco de Dados","SEG",8,10,"11582","par","Banco de Dados EEL/ECI"],["Banco de Dados","SEX",7,10,"11582","par","Banco de Dados EEL/ECI"],["Quimexp","QUA",13,17,"5633","par","Química Exp EE/ECI/EE1"],["Sistemas Operacionais","TER",15,18,"11569","par","Sistemas Operacionais EL1"],["Sistemas Operacionais","QUI",15,17,"11569","par","Sistemas Operacionais EL1"],["Inteligência Comp","TER",15,17,"16044","par","Inteligência Computacional ECI"],["Inteligência Comp","QUI",15,17,"16044","par","Inteligência Computacional ECI"],["Telecom","TER",13,15,"16633","par","Telecomunicações ECI"],["Telecom","QUI",13,15,"16633","par","Telecomunicações ECI"],["Otimização","SEG",8,10,"16046","par","Otimização ECI"],["Otimização","QUA",8,10,"16046","par","Otimização ECI"],["Engenharia de Software","TER",8,10,"16047","par","Engenharia de Software ECI"],["Engenharia de Software","QUI",8,10,"16047","par","Engenharia de Software ECI"],["Redes II","SEG",10,12,"11590","par","Redes II EEL/ECI"],["Redes II","QUA",10,12,"11590","par","Redes II EEL/ECI"],["Gestão de Conhecimento","SEX",8,12,"16856","par","Gestão de Conhecimento ECI"],["Empreendedorismo","SEX",8,12,"16040","par","Empreendedorismo I ECI"],["Construção de BD","SEG",10,12,"15993","par","Construção de BD ECI"],["Construção de BD","QUA",10,12,"15993","par","Construção de BD ECI"],["Qualidade de Software","TER",10,12,"16623","par","Qualidade de Software ECI"],["Qualidade de Software","QUI",10,12,"16623","par","Qualidade de Software ECI"],["Tópicos Especiais em BD","TER",15,17,"16030","par","Tóp Esp em Banco de Dados"],["Tópicos Especiais em BD","QUI",15,17,"16030","par","Tóp Esp em Banco de Dados"],["Grafos de Interseção","SEG",13,15,"15955","par","Grafos de Interseção"],["Grafos de Interseção","QUA",13,15,"15955","par","Grafos de Interseção"],["IA","SEG",10,12,"11584","par","IA EEL/ECI"],["IA","SEX",10,12,"11584","par","IA EEL/ECI"],["Intro. ao Aprendizado de Máquina","TER",15,17,"11619","par","Intro Aprendizado de Máquina EEL/ECI"],["Intro. ao Aprendizado de Máquina","QUI",15,17,"11619","par","Intro Aprendizado de Máquina EEL/ECI"],["Novas Mídias","TER",13,15,"11622","par","Novas Mídias EEL/ECI"],["Novas Mídias","QUI",13,15,"11622","par","Novas Mídias EEL/ECI"],["Proc Voz","TER",15,17,"11624","par","Processamento de Voz EEL/ECI"],["Proc Voz","QUI",15,17,"11624","par","Processamento de Voz EEL/ECI"],["Software para Smartphone","SEG",13,15,"11639","par","Software p/ Smartphone"],["Software para Smartphone","QUA",13,15,"11639","par","Software p/ Smartphone"],["Top Esp em ECI (Compiladores)","TER",10,12,"16281","par","T.E. Eng Comp Inf (Compiladores)"],["Top Esp em ECI (Compiladores)","QUI",10,12,"16281","par","T.E. Eng Comp Inf (Compiladores)"],["Tópicos Especiais em SD","SEG",10,12,"11654","par","Tóp Esp em Sist Digitais EEL/ECI"],["Tópicos Especiais em SD","SEG",8,10,"11654","par","Tóp Esp em Sist Digitais EEL/ECI"],["Cálculo II","QUA",8,10,"15013","impar","Calc 2 [Unif][08-10] POLI/Nano (provável: horário de 2025.2)"],["Cálculo II","SEX",8,10,"15013","impar","Calc 2 [Unif][08-10] POLI/Nano (provável: horário de 2025.2)"],["Cálculo II","QUA",10,12,"15041","impar","Calc 2 [Unif][10-12] POLI (provável: horário de 2025.2)"],["Cálculo II","SEX",10,12,"15041","impar","Calc 2 [Unif][10-12] POLI (provável: horário de 2025.2)"],["Cálculo II","QUA",15,17,"15135","impar","Calc 2 [Unif][15-17] Semipresencial (provável: horário de 2025.2)"],["Cálculo II","SEX",15,17,"15135","impar","Calc 2 [Unif][15-17] Semipresencial (provável: horário de 2025.2)"],["Cálculo III","TER",13,15,"15370","impar","Calc 3 [Unif][13-15] Semipresencial (provável: horário de 2025.2)"],["Cálculo III","QUI",13,15,"15370","impar","Calc 3 [Unif][13-15] Semipresencial (provável: horário de 2025.2)"],["Cálculo III","TER",15,17,"15455","impar","Calc 3 [Unif][15-17] EE/EL/ECI/ECA (provável: horário de 2025.2)"],["Cálculo III","QUI",15,17,"15455","impar","Calc 3 [Unif][15-17] EE/EL/ECI/ECA (provável: horário de 2025.2)"],["Cálculo IV","QUA",13,15,"16585","impar","Calc 4 [Unif][13-15] POLI/EQ/Nano (provável: horário de 2025.2)"],["Cálculo IV","SEX",13,15,"16585","impar","Calc 4 [Unif][13-15] POLI/EQ/Nano (provável: horário de 2025.2)"],["Cálculo IV","QUA",15,17,"15839","impar","Calc 4 [Unif][15-17] POLI/EQ/Nano (provável: horário de 2025.2)"],["Cálculo IV","SEX",15,17,"15839","impar","Calc 4 [Unif][15-17] POLI/EQ/Nano (provável: horário de 2025.2)"],["Novos Modelos de Negócio","SEG",13,16,"16624","par","Novos Modelos de Negócios ECI (2026.2)"]]};
+const ALUNOS = {"exemplo": {"rotulo": "Aluno exemplo (periodizado)", "aprovadas": ["Alg Prog", "Cálculo I", "Física I", "Circuitos Lógicos", "Intro ECI", "Fisexp I", "Ling Prog", "Alg Lin", "Sistemas Digitais", "Cálculo II", "Física II", "Fisexp II", "Física III", "Estrutura de Dados", "Cálculo III", "Arq Comp", "Teo Comp", "Fisexp III"], "situacao": {"periodo_atual": 4, "faltam_eletivas": 40, "faltam_livres": 8, "faltam_humanas": 4}}, "atrasado": {"rotulo": "Aluno atrasado (não periodizado)", "aprovadas": ["Alg Prog", "Cálculo I", "Física I", "Circuitos Lógicos", "Intro ECI", "Fisexp I", "Ling Prog", "Alg Lin", "Sistemas Digitais", "Cálculo II", "Física II", "Fisexp II", "Fisexp III"], "situacao": {"periodo_atual": 4, "faltam_eletivas": 40, "faltam_livres": 8, "faltam_humanas": 4}}};
+
+// áreas das eletivas (classificação provisória; uma coluna "area" na planilha substitui esta lista)
+const AREAS_PADRAO = {
+  "Tóp Ciência de Dados: Estrutura de Dados": "Dados & IA", "Redes Neurais": "Dados & IA", "Big Data": "Dados & IA",
+  "Mineração de Dados": "Dados & IA", "Intro. ao Aprendizado de Máquina": "Dados & IA", "IA": "Dados & IA",
+  "Tópicos Especiais em BD": "Dados & IA", "Proc Voz": "Dados & IA",
+  "Tópicos Especiais em SD": "Redes & Sistemas", "Software para Smartphone": "Redes & Sistemas", "Comp 3": "Redes & Sistemas",
+  "Otimização em Grafos": "Otimização & Teoria", "Grafos de Interseção": "Otimização & Teoria",
+  "Top Esp em ECI (Compiladores)": "Otimização & Teoria",
+  "Trabalho do Futuro": "Sociedade & Negócios", "Novas Mídias": "Sociedade & Negócios", "Novos Modelos de Negócio": "Sociedade & Negócios",
+};
+// código UFRJ (como aparece no BOA/histórico) → nome da disciplina nesta grade.
+// Uma coluna "codigo" na aba disciplinas da planilha acrescenta/substitui entradas.
+const CODIGOS_UFRJ = {
+  COS110: "Alg Prog", MAC118: "Cálculo I", FIT112: "Física I", EEL280: "Circuitos Lógicos", COS111: "Intro ECI", FIS111: "Fisexp I",
+  EEL670: "Ling Prog", MAE125: "Alg Lin", EEL480: "Sistemas Digitais", MAC128: "Cálculo II", FIT122: "Física II", FIS121: "Fisexp II",
+  FIM230: "Física III", COS231: "Estrutura de Dados", MAC238: "Cálculo III", EEL580: "Arq Comp", EEL881: "Teo Comp", FIN231: "Fisexp III",
+  FIN241: "Fisexp IV", COE241: "Probest", COS242: "Teoria dos Grafos", MAC248: "Cálculo IV", COS471: "Comp Soc", IQG111: "Química", FIM240: "Física IV",
+  EEL770: "Sistemas Operacionais", EEL878: "Redes 1", COS351: "Log Mat", EEL871: "Banco de Dados", COC473: "Alg Lin Comp", IQG112: "Quimexp",
+  EEL873: "Engenharia de Software", COC361: "Inteligência Comp", COE363: "Telecom", EEL879: "Redes II", COS360: "Otimização",
+  EEL882: "Comp Gráfica", EEL418: "Programação Avançada", COS470: "Sistemas Distribuídos", COP232: "Gestão de Conhecimento",
+  COC472: "Comp de Alto Desemp", COS482: "Qualidade de Software", COP364: "Empreendedorismo", COS480: "Construção de BD", EEWX00: "Projeto de Graduação",
+  // eletivas
+  EEL817: "Redes Neurais", EEL857: "Otimização em Grafos", EEL890: "Big Data", EEL970: "Software para Smartphone", COC602: "Mineração de Dados",
+  EEL874: "IA", EEL816: "Proc Voz", COP509: "Trabalho do Futuro", EEL841: "Novas Mídias", COP481: "Novos Modelos de Negócio",
+  COS624: "Tópicos Especiais em BD", COS013: "Top Esp em ECI (Compiladores)", EEL880: "Tópicos Especiais em SD",
+  EEL891: "Intro. ao Aprendizado de Máquina", MAE013: "Tóp Ciência de Dados: Estrutura de Dados", MAE473: "Grafos de Interseção",
+};
+// optativas de escolha restrita "Grupo Humanas" do BOA (contam como créditos de humanas)
+const HUMANAS_COD = new Set(("EEI202 EEI206 EEI426 EEI625 EEL191 EEL192 EEL193 EEL212 FCA218 FCB618 FCF108 FCF362 FCF654 FCP104 FCP120 FCP241 FCP636 FCP645 " +
+  "IHI056 IHI098 IHI101 IHI106 IHI143 IUF100 IUS244 LEB599 NEI230 NEI240 PRU110 PRU111 PRU231 PRU240 PRU242 PRU352").split(" "));
+const DIAS = ["SEG", "TER", "QUA", "QUI", "SEX", "SAB"];
+const DIA_NOME = {SEG: "Seg", TER: "Ter", QUA: "Qua", QUI: "Qui", SEX: "Sex", SAB: "Sáb"};
+const NIVEL_NOME = {1: "trivial", 2: "só o básico", 3: "matéria de verdade", 4: "difícil", 5: "morte instantânea"};
+const TIPO_NOME = {obrigatoria: "Obrigatória", eletiva: "Eletiva", livre: "Livre", humana: "Humanas"};
+const TIPO_COR = {obrigatoria: "var(--t-obrig)", eletiva: "var(--t-elet)", livre: "var(--t-livre)", humana: "var(--t-hum)"};
+const XLSX_URL = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const CHAVE = "otimizador-curricular-v1";
+
+/* ================================================================
+   UTILITÁRIOS
+   ================================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const ord = n => n + "º";
+const parNome = p => p === "impar" ? "ímpar" : "par";
+const soma = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0);
+const pct = (a, b) => b > 0 ? Math.max(0, Math.min(100, Math.round(100 * a / b))) : 100;
+
+function semestreHoje() { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() < 6 ? 1 : 2}`; }
+function somaSemestre(rot, n) {
+  const m = /^(\d{4})\.([12])$/.exec(String(rot).trim()); if (!m) return "";
+  let a = +m[1], s = +m[2] - 1 + n; a += Math.floor(s / 2); s = ((s % 2) + 2) % 2;
+  return `${a}.${s + 1}`;
+}
+function semelhanca(a, b) {   // razão de Levenshtein (0 a 1)
+  a = norm(a); b = norm(b); if (!a.length || !b.length) return 0;
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return 1 - d[a.length][b.length] / Math.max(a.length, b.length);
+}
+function sugestaoNome(nome) {
+  let melhor = null, s = 0;
+  for (const c of G.lista) { const v = semelhanca(nome, c.nome); if (v > s) { s = v; melhor = c.nome; } }
+  return s >= 0.7 ? melhor : null;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 3200); }
+const libs = {};
+function carregarScript(url) {
+  return libs[url] ||= new Promise((ok, falha) => {
+    const s = document.createElement("script"); s.src = url; s.onload = ok;
+    s.onerror = () => { delete libs[url]; falha(new Error("Não consegui baixar a biblioteca de leitura de arquivos (é preciso internet).")); };
+    document.head.appendChild(s);
+  });
+}
+function baixar(nome, conteudo, tipo) {
+  const url = URL.createObjectURL(new Blob([conteudo], {type: tipo}));
+  const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/* ================================================================
+   GRADE CURRICULAR
+   ================================================================ */
+function construirGrade(raw) {
+  const C = {}, ordem = [];
+  for (const d of raw.disciplinas) {
+    const nome = String(d.nome).trim();
+    const o = norm(d.oferta);
+    C[nome] = {
+      // unificadas abrem em todo semestre (no período certo há turma própria da ECI, fora dele há vaga em outras turmas)
+      nome, tipo: d.tipo, periodo: d.periodo ?? null, oferta: o === "ambos" || d.unificada ? ["par", "impar"] : [o],
+      creditos: +d.creditos, nivel: +d.nivel, unificada: !!d.unificada, periodo_minimo: d.periodo_minimo ?? null,
+      area: d.area || AREAS_PADRAO[nome] || (d.tipo === "eletiva" ? "Outras" : null), codigo: d.codigo ? String(d.codigo).trim().toUpperCase() : null, pre: [], co: [], turmas: {par: {}, impar: {}}, rotulos: {}, eci: new Set(),
+    };
+    ordem.push(nome);
+  }
+  for (const [n, r] of raw.prerequisitos || []) if (C[n] && C[r] && !C[n].pre.includes(r)) C[n].pre.push(r);
+  for (const [n, r] of raw.corequisitos || []) if (C[n] && C[r] && !C[n].co.includes(r)) C[n].co.push(r);
+  for (const [n, dia, ini, fim, turma, paridade, rotulo] of raw.horarios || []) {
+    if (!C[n]) continue;
+    const tu = String(turma || "A"), p = norm(paridade);
+    for (const par of p === "par" ? ["par"] : p === "impar" ? ["impar"] : ["par", "impar"])
+      (C[n].turmas[par][tu] ||= []).push({dia: String(dia).toUpperCase().slice(0, 3), ini: +ini, fim: +fim});
+    if (rotulo) { C[n].rotulos[tu] = String(rotulo); if (/\bECI\d?\b/.test(rotulo) && !/provável/.test(rotulo)) C[n].eci.add(tu); }
+  }
+  const filhos = {}; for (const n of ordem) filhos[n] = [];
+  for (const n of ordem) for (const p of C[n].pre) filhos[p].push(n);
+  const porCodigo = {};
+  for (const [cod, n] of Object.entries(CODIGOS_UFRJ)) if (C[n]) porCodigo[cod] = n;
+  for (const n of ordem) if (C[n].codigo) porCodigo[C[n].codigo] = n;
+  return {C, ordem, lista: ordem.map(n => C[n]), filhos, porCodigo};
+}
+function validarGrade(raw) {
+  const erros = [], nomes = new Set();
+  for (const d of raw.disciplinas) {
+    if (nomes.has(d.nome)) erros.push(`nome repetido: ${d.nome}`); nomes.add(d.nome);
+    if (!["obrigatoria", "eletiva"].includes(d.tipo)) erros.push(`${d.nome}: tipo "${d.tipo}" inválido (use obrigatoria ou eletiva)`);
+    if (!["par", "impar", "ambos"].includes(norm(d.oferta))) erros.push(`${d.nome}: oferta "${d.oferta}" inválida`);
+    if (!(d.nivel >= 1 && d.nivel <= 5)) erros.push(`${d.nome}: nível fora de 1 a 5`);
+    if (!(d.creditos > 0)) erros.push(`${d.nome}: créditos inválidos`);
+    if (d.tipo === "obrigatoria" && d.periodo == null) erros.push(`${d.nome}: obrigatória sem período`);
+  }
+  for (const [n, r] of [...(raw.prerequisitos || []), ...(raw.corequisitos || [])]) {
+    if (!nomes.has(n)) erros.push(`"${n}" aparece em prerequisitos mas não em disciplinas`);
+    if (!nomes.has(r)) erros.push(`${n}: requisito "${r}" não existe`);
+  }
+  for (const [n] of raw.horarios || []) if (!nomes.has(n)) erros.push(`"${n}" aparece em horarios mas não em disciplinas`);
+  // ciclos
+  const pre = {}; for (const [n, r] of raw.prerequisitos || []) (pre[n] ||= []).push(r);
+  const est = {};
+  const visita = (u, cam) => { est[u] = 1; for (const v of pre[u] || []) { if (est[v] === 1) erros.push("ciclo de pré-requisitos: " + [...cam, u, v].join(" → ")); else if (!est[v]) visita(v, [...cam, u]); } est[u] = 2; };
+  for (const n of nomes) if (!est[n]) visita(n, []);
+  return [...new Set(erros)];
+}
+
+/* ================================================================
+   ESTADO (salvo no navegador)
+   ================================================================ */
+function estadoPadrao() {
+  return {
+    aprovadas: [], equivalencias: [], periodoAtual: 1, paridade: "auto", semestreLetivo: semestreHoje(),
+    livresFeitos: 0, humanasFeitos: 0, estagioAtivo: false, estagioCr: 22, estagioAte: "", semestre: [], extras: [], interesses: [], gradeCustom: null, aba: "geral",
+    cfg: {L: 32, Lmin: 12, Q: 3, limiar: 4, k: 1, prazo: 14, cargaMax: 80, totEletivas: 40, totLivres: 8, totHumanas: 4, bloquearPre: true},
+  };
+}
+function aplicarAluno(S, aluno, modo = "substituir") {
+  const nomes = aluno.aprovadas.filter(n => G.C[n]);
+  S.aprovadas = modo === "substituir" ? nomes : [...new Set([...S.aprovadas, ...nomes])];
+  const s = aluno.situacao || {};
+  if (s.periodo_atual != null) S.periodoAtual = +s.periodo_atual;
+  if (s.paridade_primeiro) S.paridade = norm(s.paridade_primeiro) === "par" ? "par" : "impar";
+  const feitasElet = soma(S.aprovadas.filter(n => G.C[n]?.tipo === "eletiva"), n => G.C[n].creditos);
+  if (s.faltam_eletivas != null) S.cfg.totEletivas = feitasElet + +s.faltam_eletivas;
+  for (const [campo, tot, feito] of [["faltam_livres", "totLivres", "livresFeitos"], ["faltam_humanas", "totHumanas", "humanasFeitos"]]) {
+    if (s[campo] == null) continue;
+    const f = +s[campo];
+    if (f > S.cfg[tot]) S.cfg[tot] = f;
+    S[feito] = Math.max(0, S.cfg[tot] - f);
+  }
+  return S;
+}
+let G = construirGrade(GRADE_PADRAO);
+let S = carregarEstado();
+const UI = {busca: "", mapaSel: null, mapaElet: true, prevModo: "cap", prevUsarSemestre: true, reprovar: new Set()};
+
+function carregarEstado() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CHAVE));
+    if (s && s.cfg) {
+      const base = estadoPadrao();
+      const st = {...base, ...s, cfg: {...base.cfg, ...s.cfg}};
+      if (st.gradeCustom) G = construirGrade(st.gradeCustom);
+      return st;
+    }
+  } catch (e) { /* armazenamento indisponível */ }
+  return aplicarAluno(estadoPadrao(), ALUNOS.exemplo);
+}
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* ignora */ } }
+let CACHE = null;
+function commit() { CACHE = null; salvar(); render(); }
+
+/* ================================================================
+   REGRAS ACADÊMICAS
+   ================================================================ */
+function aprovadaSet() { return new Set([...S.aprovadas, ...S.equivalencias.map(e => e.destino)].filter(n => G.C[n])); }
+// a oferta depende do semestre do calendário (2026.1 = ímpar, 2026.2 = par), não do período do aluno
+function paridadeAuto() { const m = /^\d{4}\.([12])$/.exec(String(S.semestreLetivo || "").trim()); return m ? (m[1] === "1" ? "impar" : "par") : (S.periodoAtual % 2 === 0 ? "par" : "impar"); }
+function paridadeAtual() { return S.paridade !== "auto" ? S.paridade : paridadeAuto(); }
+function paridadeT(t) { const p = paridadeAtual(); return t % 2 === 1 ? p : (p === "par" ? "impar" : "par"); }
+function minimo(c) { return c.periodo_minimo ?? (c.periodo != null ? c.periodo - S.cfg.k : null); }
+function dificil(c) { return c.nivel >= S.cfg.limiar; }
+function turmasDe(c, par) { const T = c.turmas[par]; return Object.keys(T).length ? T : c.turmas[par === "par" ? "impar" : "par"]; }
+// turmas do semestre, com a turma própria da ECI primeiro
+function turmaIds(c, par = paridadeAtual()) { const k = Object.keys(turmasDe(c, par)).sort((a, b) => c.eci.has(b) - c.eci.has(a) || a.localeCompare(b, undefined, {numeric: true})); return k.length ? k : ["A"]; }
+function slotsDe(nome, turma, par = paridadeAtual()) { const c = G.C[nome], T = turmasDe(c, par); return T[turma] || T[turmaIds(c, par)[0]] || []; }
+function nomeTurma(c, t) { return c.rotulos[t] ? `${t} (${c.rotulos[t]})` : t; }
+function horas(slots) { const a = []; for (const s of slots) for (let h = s.ini; h < s.fim; h++) a.push(s.dia + "-" + h); return a; }
+function fmtSlots(slots) {
+  if (!slots.length) return "sem horário";
+  return [...slots].sort((a, b) => DIAS.indexOf(a.dia) - DIAS.indexOf(b.dia) || a.ini - b.ini)
+    .map(s => `${DIA_NOME[s.dia] || s.dia} ${s.ini}h→${s.fim}h`).join(" · ");
+}
+function crEletivasFeitas(feitas) { return soma([...feitas].filter(n => G.C[n].tipo === "eletiva"), n => G.C[n].creditos); }
+function semLabel(t) { return somaSemestre(S.semestreLetivo, t - 1); }
+// estágio: limita os créditos do período (ex.: 30h semanais → até 22 créditos), opcionalmente só até um semestre letivo
+function comEstagio(t = 1) {
+  if (!S.estagioAtivo) return false;
+  const ate = String(S.estagioAte || "").trim(); if (!/^\d{4}\.[12]$/.test(ate)) return true;
+  const sem = semLabel(t); return !sem || sem <= ate;
+}
+function Lmax(t = 1) { return comEstagio(t) ? Math.min(S.cfg.L, Math.max(1, +S.estagioCr || 22)) : S.cfg.L; }
+function textoEstagio() { return S.estagioAtivo ? `com estágio: até ${Math.min(S.cfg.L, +S.estagioCr || 22)} cr${/^\d{4}\.[12]$/.test(String(S.estagioAte).trim()) ? " até " + S.estagioAte : ""}` : ""; }
+
+// situação de uma disciplina para um período (padrão: o semestre atual)
+function situacao(nome, feitas = aprovadaSet(), s = S.periodoAtual, par = paridadeAtual()) {
+  const c = G.C[nome];
+  if (feitas.has(nome)) return {estado: "feita", motivo: "já aprovada"};
+  if (!c.oferta.includes(par)) return {estado: "fora", motivo: `só abre em semestre ${c.oferta.map(parNome).join("/")}`};
+  const falta = c.pre.filter(p => !feitas.has(p));
+  if (falta.length) return {estado: "bloqueada", motivo: "falta " + falta.join(", "), falta};
+  const m = minimo(c);
+  if (m != null && s < m) return {estado: "adiantada", motivo: `recomendada a partir do ${ord(m)} período`};
+  return {estado: "livre", motivo: ""};
+}
+function descendentes(n, feitas = null) {
+  const vis = new Set(), pilha = [...(G.filhos[n] || [])];
+  while (pilha.length) { const x = pilha.pop(); if (vis.has(x) || (feitas && feitas.has(x))) continue; vis.add(x); pilha.push(...(G.filhos[x] || [])); }
+  return vis;
+}
+function ancestrais(n) {
+  const vis = new Set(), pilha = [...G.C[n].pre];
+  while (pilha.length) { const x = pilha.pop(); if (vis.has(x)) continue; vis.add(x); pilha.push(...G.C[x].pre); }
+  return vis;
+}
+function profundidade(feitas) {   // tamanho da maior cadeia de dependentes ainda pendentes
+  const memo = {};
+  const f = n => { if (n in memo) return memo[n]; memo[n] = 1; let m = 0; for (const x of G.filhos[n] || []) if (!feitas.has(x)) m = Math.max(m, f(x)); return memo[n] = 1 + m; };
+  const r = {}; for (const n of G.ordem) r[n] = f(n); return r;
+}
+function dados() {
+  if (CACHE) return CACHE;
+  const feitas = aprovadaSet();
+  const prof = profundidade(feitas);
+  const destrava = {}, destravaTotal = {};
+  for (const n of G.ordem) { destrava[n] = descendentes(n, feitas).size; destravaTotal[n] = descendentes(n).size; }
+  const gargalo = n => !feitas.has(n) && (destrava[n] >= 3 || prof[n] >= 3);
+  CACHE = {feitas, prof, destrava, destravaTotal, gargalo};
+  CACHE.prevCap = prever({ritmo: false, usarSemestre: true});
+  CACHE.prevRitmo = prever({ritmo: true, usarSemestre: true});
+  CACHE.verif = verificar();
+  return CACHE;
+}
+function ritmoAtual() {
+  const anteriores = S.periodoAtual - 1; if (anteriores < 1) return null;
+  const cr = soma([...aprovadaSet()], n => G.C[n].creditos) + S.livresFeitos + S.humanasFeitos;
+  return Math.round(cr / anteriores);
+}
+function progresso() {
+  const feitas = aprovadaSet();
+  const obrig = G.lista.filter(c => c.tipo === "obrigatoria");
+  const o = {feito: soma(obrig.filter(c => feitas.has(c.nome)), c => c.creditos), total: soma(obrig, c => c.creditos)};
+  const e = {feito: crEletivasFeitas(feitas), total: S.cfg.totEletivas};
+  const l = {feito: S.livresFeitos, total: S.cfg.totLivres};
+  const h = {feito: S.humanasFeitos, total: S.cfg.totHumanas};
+  const cap = x => Math.min(x.feito, x.total);
+  const t = {feito: cap(o) + cap(e) + cap(l) + cap(h), total: o.total + e.total + l.total + h.total};
+  return {o, e, l, h, t};
+}
+
+/* ---------------- semestre em montagem ---------------- */
+function itensSemestre() {
+  const its = [];
+  for (const s of S.semestre) {
+    const c = G.C[s.nome]; if (!c) continue;
+    its.push({id: "d:" + s.nome, nome: s.nome, tipo: c.tipo, cr: c.creditos, nivel: c.nivel, slots: slotsDe(s.nome, s.turma), turma: s.turma, disc: c, matriculada: !!s.matriculada});
+  }
+  for (const x of S.extras) its.push({id: "x:" + x.id, nome: x.nome, tipo: x.tipo, cr: x.creditos, nivel: null, slots: x.slots || [], extra: x});
+  return its;
+}
+function choques(its) {
+  const mapa = {};
+  for (const it of its) for (const sl of it.slots) for (let h = sl.ini; h < sl.fim; h++) (mapa[sl.dia + "-" + h] ||= []).push(it);
+  const pares = {}, ids = new Set();
+  for (const [k, lst] of Object.entries(mapa)) {
+    if (lst.length < 2) continue;
+    for (let i = 0; i < lst.length; i++) for (let j = i + 1; j < lst.length; j++) {
+      const ch = lst[i].id + "|" + lst[j].id;
+      (pares[ch] ||= {a: lst[i], b: lst[j], quando: []}).quando.push(k);
+      ids.add(lst[i].id); ids.add(lst[j].id);
+    }
+  }
+  return {pares: Object.values(pares), ids};
+}
+function turmaSemChoque(nome, its, excluirId) {
+  const ocup = new Set(its.filter(i => i.id !== excluirId).flatMap(i => horas(i.slots)));
+  const atual = S.semestre.find(s => s.nome === nome)?.turma;
+  return turmaIds(G.C[nome]).filter(t => t !== atual && horas(slotsDe(nome, t)).every(h => !ocup.has(h)));
+}
+function fmtQuando(lst) {
+  const por = {}; for (const k of lst) { const [d, h] = k.split("-"); (por[d] ||= []).push(+h); }
+  return Object.entries(por).map(([d, hs]) => `${DIA_NOME[d] || d} ${Math.min(...hs)}h–${Math.max(...hs) + 1}h`).join(", ");
+}
+function verificar() {
+  const A = [], feitas = aprovadaSet(), its = itensSemestre(), noSem = new Set(S.semestre.map(s => s.nome)), cfg = S.cfg;
+  for (const s of S.semestre) {
+    const c = G.C[s.nome]; if (!c) continue;
+    const st = situacao(s.nome, feitas);
+    if (!s.matriculada && st.estado === "bloqueada") A.push({nivel: "erro", cat: "Pré-requisito", texto: `<b>${esc(s.nome)}</b> exige ${st.falta.map(esc).join(", ")}, ainda não concluída(s).`});
+    if (!s.matriculada && st.estado === "fora") A.push({nivel: "erro", cat: "Oferta", texto: `<b>${esc(s.nome)}</b> ${st.motivo}; este é um semestre ${parNome(paridadeAtual())}.`});
+    if (!s.matriculada && st.estado === "adiantada") A.push({nivel: "aviso", cat: "Maturidade", texto: `<b>${esc(s.nome)}</b> está adiantada demais: ${st.motivo} (você está no ${ord(S.periodoAtual)}).`});
+    const faltaCo = c.co.filter(x => !feitas.has(x) && !noSem.has(x));
+    if (faltaCo.length) A.push({nivel: "erro", cat: "Co-requisito", texto: `<b>${esc(s.nome)}</b> precisa ser cursada junto com ${faltaCo.map(esc).join(", ")}.`});
+  }
+  const ch = choques(its);
+  for (const p of ch.pares) {
+    let sug = "", acao = "";
+    for (const it of [p.a, p.b]) {
+      if (!it.disc) continue;
+      const alt = turmaSemChoque(it.nome, its, it.id);
+      if (alt.length) { sug = ` Há outra turma de <b>${esc(it.nome)}</b> sem choque: turma ${esc(nomeTurma(it.disc, alt[0]))}, ${fmtSlots(slotsDe(it.nome, alt[0]))}).`; acao = `<button class="btn mini" data-act="turma" data-nome="${esc(it.nome)}" data-turma="${esc(alt[0])}">Trocar turma</button>`; break; }
+    }
+    if (!sug) {
+      const alvo = [p.a, p.b].find(i => i.disc);
+      sug = " Nenhuma outra turma cadastrada resolve.";
+      if (alvo) acao = `<button class="btn mini" data-act="planob" data-nome="${esc(alvo.nome)}">Plano B</button>`;
+    }
+    A.push({nivel: "erro", cat: "Choque de horário", texto: `<b>${esc(p.a.nome)}</b> e <b>${esc(p.b.nome)}</b> no mesmo horário (${fmtQuando(p.quando)}).${sug}`, acao});
+  }
+  const cr = soma(its, i => i.cr);
+  if (its.length) {
+    const L = Lmax(1), est = comEstagio(1) ? " com o estágio" : "";
+    const jaInscrita = its.some(i => i.matriculada);   // inscrição já feita no SIGA: avisa em vez de bloquear
+    if (cr > L) A.push({nivel: jaInscrita ? "aviso" : "erro", cat: "Limite de créditos", texto: `Grade pesada demais: ${cr} créditos (máximo ${L}${est}).${jaInscrita ? " Você já está inscrita nessas matérias; para ficar no limite, seria preciso trancar alguma." : ""}`});
+    else if (cr < cfg.Lmin) A.push({nivel: "aviso", cat: "Limite de créditos", texto: `Grade leve: ${cr} créditos (mínimo ${cfg.Lmin}).`});
+    else A.push({nivel: "ok", cat: "Limite de créditos", texto: `${cr} créditos, dentro do intervalo de ${cfg.Lmin} a ${L}${est}.`});
+  }
+  const dif = its.filter(i => i.disc && dificil(i.disc));
+  const carga = soma(its.filter(i => i.disc), i => i.cr * i.nivel);
+  if (dif.length > cfg.Q) A.push({nivel: "aviso", cat: "Nível de dificuldade", texto: `${dif.length} matérias pesadas juntas (${dif.map(i => esc(i.nome)).join(", ")}); o recomendado é no máximo ${cfg.Q}.`});
+  if (carga > cfg.cargaMax) A.push({nivel: "aviso", cat: "Nível de dificuldade", texto: `Carga do semestre ${carga} (créditos × nível) passa da referência de ${cfg.cargaMax}.`});
+  const erros = A.filter(a => a.nivel === "erro").length;
+  return {A, cr, dif: dif.length, carga, ch, erros, avisos: A.filter(a => a.nivel === "aviso").length};
+}
+
+/* ---------------- previsão de formatura (heurística gulosa) ---------------- */
+// várias tentativas da heurística (ordens levemente diferentes) e fica com a melhor
+function prever(op = {}) {
+  let melhor = preverUmaVez(op, null);
+  let seed = 7;
+  const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 24; i++) {
+    const r = preverUmaVez(op, rng);
+    if (r.erro) continue;
+    if (melhor.erro || r.periodos < melhor.periodos || (r.periodos === melhor.periodos && r.atraso < melhor.atraso)) melhor = r;
+  }
+  return melhor;
+}
+function preverUmaVez({ritmo = false, usarSemestre = true, reprovar = new Set(), capPrimeiro = null, semente = null} = {}, rng = null) {
+  const cfg = S.cfg, feitas = new Set(aprovadaSet());
+  let eletFalta = Math.max(0, cfg.totEletivas - crEletivasFeitas(feitas));
+  let livFalta = Math.max(0, cfg.totLivres - S.livresFeitos), humFalta = Math.max(0, cfg.totHumanas - S.humanasFeitos);
+  const pend = new Set(G.lista.filter(c => c.tipo === "obrigatoria" && !feitas.has(c.nome)).map(c => c.nome));
+  const r = ritmoAtual();
+  const capDe = t => { const L = t === 1 && capPrimeiro ? Math.min(S.cfg.L, capPrimeiro) : Lmax(t); return ritmo && r ? Math.max(Math.min(cfg.Lmin, L), Math.min(L, r)) : L; };
+  const cap = capDe(1);
+  const planos = []; let vazios = 0, erro = null;
+  const interesse = new Set(S.interesses);
+  for (let t = 1; t <= 30; t++) {
+    if (!pend.size && eletFalta <= 0 && livFalta <= 0 && humFalta <= 0) break;
+    const s = S.periodoAtual + t - 1, par = paridadeT(t), prof = profundidade(feitas), cap = capDe(t);
+    let itens = [], livres = 0, humanas = 0;
+    if (t === 1 && usarSemestre && (S.semestre.length || S.extras.length)) {
+      itens = S.semestre.filter(x => G.C[x.nome]).map(x => ({nome: x.nome, turma: x.turma}));
+      for (const x of S.extras) { if (x.tipo === "livre") livres += x.creditos; else humanas += x.creditos; }
+    } else {
+      const ocup = new Set(); let cr = 0, dif = 0;
+      const escolhido = n => itens.some(e => e.nome === n);
+      const pode = c => c.oferta.includes(par) && (minimo(c) == null || s >= minimo(c)) && c.pre.every(p => feitas.has(p))
+        && c.co.every(x => feitas.has(x) || escolhido(x));
+      const cabe = c => {
+        if (cr + c.creditos > cap || (dificil(c) && dif >= cfg.Q)) return null;
+        return turmaIds(c, par).find(tu => horas(slotsDe(c.nome, tu, par)).every(h => !ocup.has(h))) ?? null;
+      };
+      const add = (c, tu) => { itens.push({nome: c.nome, turma: tu}); cr += c.creditos; if (dificil(c)) dif++; horas(slotsDe(c.nome, tu, par)).forEach(h => ocup.add(h)); };
+      const obr = [...pend].map(n => G.C[n]).filter(pode)
+        .map(c => ({c, k: prof[c.nome] + (rng ? rng() * 2.2 : 0)}))
+        .sort((a, b) => b.k - a.k || a.c.periodo - b.c.periodo || a.c.unificada - b.c.unificada || b.c.creditos - a.c.creditos).map(o => o.c);
+      // semente: a opção menor entra inteira, então cada opção maior só acrescenta disciplinas
+      if (t === 1 && semente) for (const e of semente) { const c = G.C[e.nome]; if (c && !escolhido(c.nome) && pode(c)) add(c, e.turma); }
+      for (const c of obr) { if (escolhido(c.nome)) continue; const tu = cabe(c); if (tu != null) add(c, tu); }
+      let falta = eletFalta - soma(itens.filter(e => G.C[e.nome].tipo === "eletiva"), e => G.C[e.nome].creditos);
+      if (falta > 0) {
+        const areaFeita = {}; for (const n of feitas) if (G.C[n].tipo === "eletiva") areaFeita[G.C[n].area] = (areaFeita[G.C[n].area] || 0) + 1;
+        const nota = c => (interesse.has(c.area) ? 10 : 0) + (areaFeita[c.area] || 0) * 2 - c.nivel;
+        const el = G.lista.filter(c => c.tipo === "eletiva" && !feitas.has(c.nome) && !escolhido(c.nome) && pode(c))
+          .sort((a, b) => nota(b) - nota(a) || b.creditos - a.creditos);
+        for (const c of el) { if (falta <= 0) break; const tu = cabe(c); if (tu != null) { add(c, tu); falta -= c.creditos; } }
+      }
+      const sobra = () => cap - cr;
+      humanas = humFalta > 0 ? 4 : 0; while (humanas > 0 && humanas > sobra()) humanas -= 4; cr += humanas;
+      livres = livFalta > 0 ? Math.min(4, Math.ceil(livFalta / 2) * 2) : 0; while (livres > 0 && livres > sobra()) livres -= 2; cr += livres;
+    }
+    for (const e of itens) {
+      if (t === 1 && reprovar.has(e.nome)) continue;
+      feitas.add(e.nome); pend.delete(e.nome);
+      if (G.C[e.nome].tipo === "eletiva") eletFalta -= G.C[e.nome].creditos;
+    }
+    livFalta -= livres; humFalta -= humanas;
+    const cs = itens.map(e => G.C[e.nome]);
+    planos.push({t, s, par, sem: semLabel(t), itens, livres, humanas, cap, estagio: comEstagio(t),
+      cr: soma(cs, c => c.creditos) + livres + humanas, carga: soma(cs, c => c.creditos * c.nivel), dif: cs.filter(dificil).length});
+    if (!itens.length && !livres && !humanas) {
+      if (++vazios >= 3) { erro = "Não consigo encaixar o que falta: confira pré-requisitos, oferta e os limites de créditos e de difíceis."; break; }
+    } else vazios = 0;
+  }
+  if (!erro && (pend.size || eletFalta > 0 || livFalta > 0 || humFalta > 0)) erro = "O plano passou de 30 períodos sem fechar o que falta.";
+  const atraso = soma(planos, pl => soma(pl.itens, e => G.C[e.nome].tipo === "obrigatoria" ? pl.t * G.C[e.nome].creditos : 0));
+  return {planos, periodos: planos.length, ultimo: planos[planos.length - 1] || null, cap, erro, atraso};
+}
+function textoFormatura(p) {
+  if (!p.periodos) return "Você já cumpriu tudo!";
+  const u = p.ultimo;
+  return `${p.periodos} período${p.periodos > 1 ? "s" : ""}: forma no ${ord(u.s)} período${u.sem ? " (" + u.sem + ")" : ""}`;
+}
+
+/* ---------------- opções de grade para o semestre ---------------- */
+const OPCOES_GRADE = [["leve", "Leve", 22], ["media", "Média", 26], ["intensa", "Intensa", 32]];
+function opcoesGrade() {
+  const d = dados(); if (d.opcoes) return d.opcoes;
+  // parte da intensa (melhor previsão) e vai enxugando: cada opção menor mantém primeiro as obrigatórias que mais destravam
+  const recorta = (itens, cr) => {
+    const ord_ = [...itens].sort((a, b) => (G.C[a.nome].tipo === "obrigatoria" ? 0 : 1) - (G.C[b.nome].tipo === "obrigatoria" ? 0 : 1) || d.prof[b.nome] - d.prof[a.nome]);
+    const r = []; let t = 0;
+    for (const e of ord_) if (t + G.C[e.nome].creditos <= cr) { r.push(e); t += G.C[e.nome].creditos; }
+    return r;
+  };
+  let semente = null; const res = [];
+  for (const [id, nome, cr] of [...OPCOES_GRADE].reverse()) {
+    const p = prever({usarSemestre: false, capPrimeiro: cr, semente: semente && recorta(semente, cr)});
+    const pl = p.planos[0] || null; if (pl) semente = pl.itens;
+    res.unshift({id, nome, cr, p, pl, bloqueada: cr > Lmax(1) && cr !== OPCOES_GRADE[0][2]});
+  }
+  return d.opcoes = res;
+}
+
+/* ---------------- Plano B (perda de vaga) ---------------- */
+function planoB(nome) {
+  const its = itensSemestre(), resto = its.filter(i => i.id !== "d:" + nome);
+  const ocup = new Set(resto.flatMap(i => horas(i.slots)));
+  const c = G.C[nome], crResto = soma(resto, i => i.cr), feitas = aprovadaSet(), d0 = dados();
+  const noSem = new Set(S.semestre.map(s => s.nome));
+  const turmas = turmaSemChoque(nome, its, "d:" + nome);
+  const eqs = S.equivalencias.filter(e => e.destino === nome);
+  const cand = [];
+  for (const d of G.lista) {
+    if (d.nome === nome || noSem.has(d.nome)) continue;
+    const st = situacao(d.nome, feitas); if (st.estado !== "livre") continue;
+    if (crResto + d.creditos > Lmax(1)) continue;
+    const tu = turmaIds(d).find(t => horas(slotsDe(d.nome, t)).every(h => !ocup.has(h))); if (tu == null) continue;
+    let nota = 0; const por = [];
+    if (d.tipo === c.tipo) { nota += 10; por.push("mesmo tipo"); }
+    if (d.area && d.area === c.area) { nota += 5; por.push("mesma área"); }
+    if (d.tipo === "obrigatoria" && d.periodo < S.periodoAtual) { nota += 4; por.push("obrigatória atrasada"); }
+    if (d0.gargalo(d.nome)) { nota += 3; por.push("destrava outras"); }
+    if (d.tipo === "eletiva" && S.interesses.includes(d.area)) { nota += 3; por.push("área de interesse"); }
+    nota -= d.nivel * .3;
+    cand.push({d, tu, nota, por});
+  }
+  cand.sort((a, b) => b.nota - a.nota);
+  return {turmas, eqs, cand: cand.slice(0, 8)};
+}
+
+/* ================================================================
+   RENDERIZAÇÃO
+   ================================================================ */
+const ABAS = [["geral", "Visão geral"], ["historico", "Meu histórico"], ["grade", "Montar grade"], ["previsao", "Previsão"], ["mapa", "Mapa da grade"], ["eletivas", "Eletivas"]];
+function render() {
+  const d = dados();
+  $("#abas").innerHTML = ABAS.map(([id, nome]) =>
+    `<button data-act="aba" data-aba="${id}" class="${S.aba === id ? "on" : ""}">${nome}${id === "grade" && d.verif.erros ? `<span class="badge">${d.verif.erros}</span>` : ""}</button>`).join("");
+  $("#estadoTopo").innerHTML = `
+    <span class="pilula">${ord(S.periodoAtual)} período · semestre ${parNome(paridadeAtual())}${S.semestreLetivo ? " · " + esc(S.semestreLetivo) : ""}</span>
+    ${S.estagioAtivo ? `<span class="pilula" style="background:var(--rosa)">${esc(textoEstagio())}</span>` : ""}
+    <button class="btn" data-act="config">⚙ Configurações</button>`;
+  const f = {geral: renderGeral, historico: renderHistorico, grade: renderGrade, previsao: renderPrevisao, mapa: renderMapa, eletivas: renderEletivas}[S.aba] || renderGeral;
+  $("#conteudo").innerHTML = f();
+  if (S.aba === "grade") renderSeletor();
+}
+function barra(rot, x, cor) {
+  return `<div class="barra-lin"><b>${rot}</b><div class="barra"><i style="width:${pct(x.feito, x.total)}%;background:${cor}"></i></div><span class="num">${Math.min(x.feito, x.total)} / ${x.total} cr</span></div>`;
+}
+function alertaHTML(a) {
+  const ic = {erro: "!", aviso: "!", ok: "✓", info: "i"}[a.nivel];
+  return `<div class="alerta ${a.nivel}"><span class="ic">${ic}</span><div><small>${esc(a.cat)}</small>${a.texto}</div><div>${a.acao || ""}</div></div>`;
+}
+
+/* ---------- Visão geral ---------- */
+function renderGeral() {
+  const d = dados(), p = progresso(), cfg = S.cfg, feitas = d.feitas;
+  const restam = cfg.prazo - S.periodoAtual + 1;
+  const pc = d.prevCap, pr = d.prevRitmo, r = ritmoAtual();
+  const estoura = pc.periodos > restam;
+  const periodos = [...new Set(G.lista.filter(c => c.tipo === "obrigatoria").map(c => c.periodo))].sort((a, b) => a - b);
+  const noSem = new Set(S.semestre.map(s => s.nome));
+  const v = d.verif;
+  return `
+  <div class="grid4" style="margin-bottom:24px">
+    <div class="kpi"><h4>Período atual</h4><div class="v">${ord(S.periodoAtual)}</div><div class="s">semestre ${parNome(paridadeAtual())} · ${S.aprovadas.length + S.equivalencias.length} disciplinas aprovadas</div></div>
+    <div class="kpi ${restam < 2 ? "ruim" : ""}"><h4>Prazo de integralização</h4><div class="v">${Math.max(0, restam)} restam</div><div class="s">máximo de ${cfg.prazo} períodos no curso</div></div>
+    <div class="kpi ${pc.erro || estoura ? "ruim" : "bom"}"><h4>Previsão de formatura</h4><div class="v">${pc.erro ? "?" : pc.periodos + " per."}</div><div class="s">${pc.erro ? esc(pc.erro) : textoFormatura(pc) + ` · até ${Lmax(1)} cr/período${S.estagioAtivo ? " (com estágio)" : ""}`}</div></div>
+    <div class="kpi"><h4>No seu ritmo atual</h4><div class="v">${r ? (pr.erro ? "?" : pr.periodos + " per.") : "—"}</div><div class="s">${r ? `média de ${r} cr/período até agora` : "ainda sem períodos concluídos"}</div></div>
+  </div>
+  <div class="grid2">
+    <section class="box"><h2>Visão de progresso</h2><p class="lead">Créditos concluídos por categoria.</p>
+      ${barra("Obrigatórias", p.o, "var(--t-obrig)")}${barra("Eletivas", p.e, "var(--t-elet)")}${barra("Livres", p.l, "var(--t-livre)")}${barra("Humanas", p.h, "var(--t-hum)")}
+      <hr style="border:0;border-top:2px solid var(--ink);margin:14px 0">${barra("Total", p.t, "var(--ink)")}
+      <p class="muted peq">Faltam ${p.t.total - p.t.feito} créditos para formar.</p>
+    </section>
+    <section class="box"><h2>Semestre em montagem</h2>
+      <p class="lead">${S.semestre.length + S.extras.length ? `${S.semestre.length + S.extras.length} disciplinas · ${v.cr} créditos · ${v.erros} problema(s) · ${v.avisos} aviso(s)` : "Você ainda não montou a grade deste semestre."}</p>
+      ${v.A.filter(a => a.nivel !== "ok").slice(0, 4).map(alertaHTML).join("") || (S.semestre.length ? `<div class="alerta ok"><span class="ic">✓</span><div>Nenhum problema nas regras acadêmicas.</div><div></div></div>` : "")}
+      <div class="acoes" style="margin-top:12px"><button class="btn pri" data-act="aba" data-aba="grade">Montar grade →</button>${S.semestre.length ? "" : `<button class="btn rosa" data-act="sugerir">Sugerir uma grade</button>`}</div>
+    </section>
+  </div>
+  <section class="box"><h2>Obrigatórias período a período</h2>
+    <p class="lead">Clique numa disciplina para marcar ou desmarcar como aprovada.</p>
+    ${periodos.map(pp => `<div class="periodo-lin"><b>${ord(pp)}</b><div>${G.lista.filter(c => c.tipo === "obrigatoria" && c.periodo === pp).map(c => {
+      const f = feitas.has(c.nome), atr = !f && pp < S.periodoAtual;
+      return `<span class="chip ${f ? "feita" : ""} ${atr ? "atrasada" : ""} ${noSem.has(c.nome) ? "nosem" : ""}" data-act="toggle" data-nome="${esc(c.nome)}" title="${esc(c.nome)} · ${c.creditos} cr · nível ${c.nivel}"><span class="dot n${c.nivel}"></span>${esc(c.nome)}</span>`;
+    }).join("")}</div></div>`).join("")}
+    <div class="legenda" style="margin-top:10px"><span><i class="sw" style="background:var(--roxo)"></i>aprovada</span><span><i class="sw" style="border-color:var(--erro);border-width:2.5px"></i>atrasada</span><span><i class="sw" style="background:#FFE89A"></i>na grade deste semestre</span>
+      <span>nível: ${[1, 2, 3, 4, 5].map(n => `<i class="dot n${n}" title="${NIVEL_NOME[n]}"></i>`).join("")} (1 trivial → 5 morte instantânea)</span></div>
+  </section>`;
+}
+
+/* ---------- Histórico ---------- */
+function renderHistorico() {
+  const feitas = aprovadaSet(), eqDest = new Set(S.equivalencias.map(e => e.destino));
+  const periodos = [...new Set(G.lista.filter(c => c.tipo === "obrigatoria").map(c => c.periodo))].sort((a, b) => a - b);
+  const chip = c => {
+    const f = feitas.has(c.nome), inc = f && c.pre.some(p => !feitas.has(p));
+    return `<span class="chip ${f ? (eqDest.has(c.nome) && !S.aprovadas.includes(c.nome) ? "eq" : "feita") : ""} ${inc ? "inc" : ""}" data-act="toggle" data-nome="${esc(c.nome)}"
+      title="${inc ? "Marcada como aprovada, mas falta pré-requisito: " + esc(c.pre.filter(p => !feitas.has(p)).join(", ")) : esc(c.nome)}"><span class="dot n${c.nivel}"></span>${esc(c.nome)}</span>`;
+  };
+  return `
+  <div class="grid2">
+    <section class="box"><h2>Situação</h2><p class="lead">O que o modelo precisa saber de você.</p>
+      <div class="campos">
+        <label class="campo">Período atual<input type="number" min="1" max="30" data-campo="periodoAtual" value="${S.periodoAtual}"></label>
+        <label class="campo">Semestre (par/ímpar)<select data-campo="paridade">
+          <option value="auto" ${S.paridade === "auto" ? "selected" : ""}>automático pelo semestre letivo (${parNome(paridadeAuto())})</option>
+          <option value="par" ${S.paridade === "par" ? "selected" : ""}>par</option><option value="impar" ${S.paridade === "impar" ? "selected" : ""}>ímpar</option></select></label>
+        <label class="campo">Semestre letivo<input type="text" data-campo="semestreLetivo" value="${esc(S.semestreLetivo)}" placeholder="2026.2"></label>
+        <label class="campo">Livres já feitas (cr)<input type="number" min="0" data-campo="livresFeitos" value="${S.livresFeitos}"></label>
+        <label class="campo">Humanas já feitas (cr)<input type="number" min="0" data-campo="humanasFeitos" value="${S.humanasFeitos}"></label>
+      </div>
+      <h3 style="font-size:19px;margin:14px 0 6px">Estágio</h3>
+      <div class="campos">
+        <label class="linha-ck" style="border:0"><input type="checkbox" data-campo="estagioAtivo" ${S.estagioAtivo ? "checked" : ""}> Faço estágio</label>
+        <label class="campo">Créditos por período com estágio<input type="number" min="1" max="40" data-campo="estagioCr" value="${S.estagioCr}"><span class="muted peq" style="font-weight:400">30h semanais → 22</span></label>
+        <label class="campo">Estágio até (semestre letivo)<input type="text" data-campo="estagioAte" value="${esc(S.estagioAte)}" placeholder="vazio = até formar"></label>
+      </div>
+      <p class="muted peq" style="margin:4px 0 0">Com estágio, a grade sugerida e a previsão usam esse limite nos semestres do estágio e voltam ao máximo normal depois, sempre pondo as obrigatórias antes.</p>
+      <p class="muted peq" style="margin-bottom:0">Créditos exigidos: eletivas ${S.cfg.totEletivas}, livres ${S.cfg.totLivres}, humanas ${S.cfg.totHumanas} (mude em Configurações).</p>
+    </section>
+    <section class="box"><h2>Importação do histórico</h2>
+      <p class="lead">Envie o <b>boletim</b> do SIGA (PDF) em vez de marcar as matérias uma a uma: ele traz o que você já passou <b>e tudo em que está inscrita agora</b>. Também aceita o BOA (pode não mostrar inscrições recentes), o histórico em PDF, a planilha do aluno (.xlsx), CSV/TXT (um nome ou código por linha) ou um backup (.json).</p>
+      <div class="acoes">
+        <button class="btn pri" data-act="importar">⬆ Importar boletim / BOA</button>
+        <button class="btn" data-act="exportar-xlsx">⬇ Baixar Aluno.xlsx</button>
+        <button class="btn" data-act="exportar-json">⬇ Backup (.json)</button>
+      </div>
+      <p class="muted peq">O Aluno.xlsx sai no mesmo formato de <i>Aluno_exemplo.xlsx</i>, pronto para o modelo de otimização.</p>
+      <div class="acoes"><span class="peq"><b>Exemplos:</b></span>${Object.entries(ALUNOS).map(([k, a]) => `<button class="btn mini" data-act="exemplo" data-k="${k}">${esc(a.rotulo)}</button>`).join("")}
+        <button class="btn mini" data-act="zerar">Começar do zero</button></div>
+    </section>
+  </div>
+  <section class="box"><h2>Obrigatórias aprovadas</h2><p class="lead">Clique para marcar ou desmarcar. Um <b style="color:var(--aviso)">!</b> indica disciplina marcada sem o pré-requisito.</p>
+    ${periodos.map(p => `<div class="periodo-lin"><b>${ord(p)}</b><div>${G.lista.filter(c => c.tipo === "obrigatoria" && c.periodo === p).map(chip).join("")}
+      <button class="btn mini" data-act="marcar-periodo" data-p="${p}">todas</button></div></div>`).join("")}
+  </section>
+  <section class="box"><h2>Eletivas aprovadas</h2><p class="lead">${crEletivasFeitas(feitas)} de ${S.cfg.totEletivas} créditos de eletivas.</p>
+    ${G.lista.filter(c => c.tipo === "eletiva").map(chip).join("")}
+  </section>
+  <section class="box"><h2>Equivalência de disciplinas</h2>
+    <p class="lead">Para mudança de currículo ou matérias feitas em outro curso: diga o que você cursou e a qual disciplina da grade isso equivale.</p>
+    <div class="campos" style="grid-template-columns:2fr 2fr auto;align-items:end">
+      <label class="campo">Disciplina cursada (nome no outro currículo/curso)<input id="eqOrigem" placeholder="ex.: Cálculo Diferencial e Integral I"></label>
+      <label class="campo">Equivale a<select id="eqDestino">${G.lista.map(c => `<option>${esc(c.nome)}</option>`).join("")}</select></label>
+      <button class="btn pri" data-act="eq-add">Adicionar</button>
+    </div>
+    ${S.equivalencias.length ? `<table class="t" style="margin-top:14px"><tr><th>Cursada</th><th>Equivale a</th><th></th></tr>
+      ${S.equivalencias.map((e, i) => `<tr><td>${esc(e.origem)}</td><td>${esc(e.destino)}</td><td><button class="btn mini" data-act="eq-rem" data-i="${i}">remover</button></td></tr>`).join("")}</table>` : `<p class="muted peq">Nenhuma equivalência cadastrada.</p>`}
+  </section>`;
+}
+
+/* ---------- Montar grade ---------- */
+function renderGrade() {
+  const v = dados().verif, cfg = S.cfg, its = itensSemestre();
+  const dias = DIAS.filter(d => d !== "SAB" || its.some(i => i.slots.some(s => s.dia === "SAB")));
+  const col = dia => {
+    const cs = [];
+    for (const it of its) for (const s of it.slots) if (s.dia === dia) cs.push({it, s});
+    cs.sort((a, b) => a.s.ini - b.s.ini);
+    return `<div class="col"><h5><span class="d">${DIA_NOME[dia]}</span><span class="c">${cs.length}</span></h5>${cs.map(({it, s}) => cartao(it, s, v)).join("") || `<div class="vazio">livre</div>`}</div>`;
+  };
+  const sem = its.filter(i => !i.slots.length);
+  const L = Lmax(1), corCr = v.cr > L ? "var(--erro)" : v.cr < cfg.Lmin ? "var(--aviso)" : "var(--ok)";
+  const ops = opcoesGrade(), Ls = Math.min(cfg.L, +S.estagioCr || 22);
+  const opcao = o => {
+    const pl = o.pl, igual = ops.find(x => x !== o && x.cr < o.cr && x.pl && pl && x.pl.cr === pl.cr && x.pl.itens.map(e => e.nome).join() === pl.itens.map(e => e.nome).join());
+    return `<article class="plano" style="${o.bloqueada ? "opacity:.5" : ""}"><header style="${o.id === "leve" ? "background:var(--t-hum)" : o.id === "media" ? "" : "background:var(--rosa2)"}"><h3>${o.nome} · até ${o.cr} cr</h3>
+      <p>${pl ? `${pl.cr} créditos · ${pl.dif} pesada(s) · carga ${pl.carga}` : "nada a cursar"}</p></header>
+      <ul>${pl ? pl.itens.map(e => { const c = G.C[e.nome]; return `<li><span class="sq" style="background:${TIPO_COR[c.tipo]}"></span><span><span class="dot n${c.nivel}"></span> ${esc(e.nome)}</span><span>${c.creditos}cr</span></li>`; }).join("")
+        + (pl.humanas ? `<li><span class="sq" style="background:var(--t-hum)"></span><span>Humanas (a escolher)</span><span>${pl.humanas}cr</span></li>` : "")
+        + (pl.livres ? `<li><span class="sq" style="background:var(--t-livre)"></span><span>Livres (a escolher)</span><span>${pl.livres}cr</span></li>` : "") : ""}</ul>
+      <footer><span>${o.p.erro ? "sem previsão" : o.p.ultimo ? `forma em <b>${esc(o.p.ultimo.sem || ord(o.p.ultimo.s) + " per.")}</b> (${o.p.periodos} per.)` : "já cumpriu tudo"}</span>
+        ${o.bloqueada ? `<span class="peq" style="color:var(--erro)">passa do limite do estágio (${Ls} cr)</span>`
+          : igual ? `<span class="peq muted">igual à ${esc(igual.nome.toLowerCase())}</span>`
+          : pl && pl.itens.length + pl.livres + pl.humanas ? `<button class="btn mini pri" data-act="sugerir" data-cap="${o.cr}">usar esta</button>` : ""}</footer></article>`;
+  };
+  return `
+  <section class="box" style="margin-bottom:20px"><h2>Opções de grade para ${esc(S.semestreLetivo || "o semestre")}</h2>
+    <p class="lead">Três sugestões automáticas, sempre começando pelas obrigatórias que mais destravam o curso. A previsão de formatura de cada uma considera os semestres seguintes no ritmo normal${S.estagioAtivo && S.estagioAte ? " (com o estágio até " + esc(S.estagioAte) + ")" : ""}.</p>
+    <div class="acoes" style="margin-bottom:14px">
+      <span class="seg"><button class="${S.estagioAtivo ? "" : "on"}" data-act="estagio" data-v="0">Sem estágio</button><button class="${S.estagioAtivo ? "on" : ""}" data-act="estagio" data-v="1">Com estágio (até ${Ls} cr)</button></span>
+      <span class="muted peq">${S.estagioAtivo ? "Com estágio, as opções acima de " + Ls + " créditos ficam bloqueadas. Ajuste o limite e até quando vai o estágio em Meu histórico." : "Estágio de 30h semanais permite até 22 créditos."}</span>
+    </div>
+    <div class="planos">${ops.map(opcao).join("")}</div>
+  </section>
+  <div class="montar">
+    <aside class="box seletor" id="seletor"></aside>
+    <div>
+      <div class="medidores">
+        <div class="medidor"><span class="muted peq">Créditos (${cfg.Lmin} a ${L}${comEstagio(1) ? ", com estágio" : ""})</span><br><b>${v.cr}</b><div class="barra"><i style="width:${pct(v.cr, L)}%;background:${corCr}"></i></div></div>
+        <div class="medidor"><span class="muted peq">Matérias pesadas (máx. ${cfg.Q})</span><br><b>${v.dif}</b><div class="barra"><i style="width:${pct(v.dif, cfg.Q)}%;background:${v.dif > cfg.Q ? "var(--erro)" : "var(--n4)"}"></i></div></div>
+        <div class="medidor"><span class="muted peq">Carga: créditos × nível (ref. ${cfg.cargaMax})</span><br><b>${v.carga}</b><div class="barra"><i style="width:${pct(v.carga, cfg.cargaMax)}%;background:${v.carga > cfg.cargaMax ? "var(--erro)" : "var(--roxo)"}"></i></div></div>
+      </div>
+      <div class="acoes" style="margin-bottom:14px">
+        <button class="btn" data-act="extra">+ Livre / Humanas</button>
+        <button class="btn" data-act="limpar" ${its.length ? "" : "disabled"}>Limpar</button>
+        <button class="btn pri" data-act="concluir" ${its.length ? "" : "disabled"} style="margin-left:auto">Concluir semestre ✓</button>
+      </div>
+      <section class="box" style="padding:14px 16px"><h2 style="font-size:22px">Verificação de regras acadêmicas</h2>
+        ${its.length ? v.A.map(alertaHTML).join("") : `<p class="muted">Adicione disciplinas pela lista ao lado ou peça uma sugestão automática.</p>`}
+      </section>
+      <div class="quadro">${dias.map(col).join("")}
+        ${sem.length ? `<div class="col"><h5><span class="d" style="background:#8a5a9e">Sem horário</span><span class="c">${sem.length}</span></h5>${sem.map(it => cartao(it, null, v)).join("")}</div>` : ""}
+      </div>
+    </div>
+  </div>`;
+}
+function cartao(it, s, v) {
+  const nv = it.nivel ? `<span class="dot n${it.nivel}"></span>` : `<span class="dot" style="background:${TIPO_COR[it.tipo]}"></span>`;
+  const tps = it.disc && turmaIds(it.disc).length > 1 ? `<span title="${esc(nomeTurma(it.disc, it.turma))}">turma ${esc(it.turma)}</span>` : "";
+  const bot = it.disc
+    ? `<button data-act="planob" data-nome="${esc(it.nome)}" title="Perdi a vaga / quero alternativas">Plano B</button><button data-act="rem-sem" data-nome="${esc(it.nome)}">remover</button>`
+    : `<button data-act="extra" data-id="${it.extra.id}">editar</button><button data-act="rem-extra" data-id="${it.extra.id}">remover</button>`;
+  return `<div class="cartao ${v.ch.ids.has(it.id) ? "choque" : ""}"><div class="t">${nv}${esc(it.nome)}</div>
+    <div class="m">${s ? `<span class="tempo">${s.ini}h→${s.fim}h</span>` : ""}<span>${it.cr} crédito${it.cr > 1 ? "s" : ""}</span><span class="tp-${it.tipo}">${TIPO_NOME[it.tipo]}</span>${tps}${it.matriculada ? `<span title="veio do BOA: você já está matriculada">matriculada</span>` : ""}</div>
+    <div class="b">${bot}</div></div>`;
+}
+function renderSeletor() {
+  const el = $("#seletor"); if (!el) return;
+  const d = dados(), feitas = d.feitas, noSem = new Set(S.semestre.map(s => s.nome)), q = norm(UI.busca);
+  const grupos = {atr: [], per: [], adi: [], ele: [], avi: [], ind: []};
+  for (const c of G.lista) {
+    if (feitas.has(c.nome)) continue;
+    if (q && !norm(c.nome).includes(q)) continue;
+    const st = situacao(c.nome, feitas);
+    let g;
+    if (st.estado === "livre") g = c.tipo === "eletiva" ? "ele" : c.periodo < S.periodoAtual ? "atr" : c.periodo === S.periodoAtual ? "per" : "adi";
+    else if (st.estado === "adiantada" || (st.estado === "bloqueada" && !S.cfg.bloquearPre)) g = "avi";
+    else g = "ind";
+    grupos[g].push({c, st});
+  }
+  const linha = ({c, st}, pode) => {
+    const na = noSem.has(c.nome);
+    const tags = (d.gargalo(c.nome) ? `<span class="tag garg" title="destrava ${d.destrava[c.nome]} disciplina(s)">gargalo</span> ` : "") + (dificil(c) ? `<span class="tag dif">pesada</span>` : "");
+    return `<div class="opc ${pode ? "" : "na"}"><div><div class="nm"><span class="dot n${c.nivel}"></span> ${esc(c.nome)}</div>
+      <div class="mt">${c.creditos} cr · ${fmtSlots(slotsDe(c.nome, turmaIds(c)[0]))}${st.motivo ? ` · <span style="color:var(--${st.estado === "adiantada" ? "aviso" : "erro"})">${esc(st.motivo)}</span>` : ""}</div>${tags ? `<div style="margin-top:3px">${tags}</div>` : ""}</div>
+      ${na ? `<button class="btn mini" data-act="rem-sem" data-nome="${esc(c.nome)}">✓ tirar</button>` : `<button class="btn mini ${pode ? "pri" : ""}" data-act="add-sem" data-nome="${esc(c.nome)}" ${pode ? "" : "disabled"}>+</button>`}</div>`;
+  };
+  const sec = (k, tit, pode) => grupos[k].length ? `<div class="grupo"><h4>${tit} (${grupos[k].length})</h4>${grupos[k].map(x => linha(x, pode)).join("")}</div>` : "";
+  el.innerHTML = `<h2 style="font-size:24px">Disciplinas</h2><p class="muted peq" style="margin:0">Semestre ${parNome(paridadeAtual())}: só aparecem como disponíveis as que abrem agora e cujos pré-requisitos você já cumpriu.</p>
+    <input type="search" id="busca" placeholder="Buscar disciplina…" value="${esc(UI.busca)}">
+    ${sec("atr", "Obrigatórias atrasadas", true)}${sec("per", "Obrigatórias do " + ord(S.periodoAtual) + " período", true)}${sec("adi", "Obrigatórias para adiantar", true)}${sec("ele", "Eletivas", true)}
+    ${sec("avi", "Com aviso", true)}
+    ${grupos.ind.length ? `<details class="grupo"><summary style="cursor:pointer;font-weight:700;margin-top:12px">Indisponíveis neste semestre (${grupos.ind.length})</summary>${grupos.ind.map(x => linha(x, false)).join("")}</details>` : ""}`;
+  const b = $("#busca");
+  b.oninput = () => { UI.busca = b.value; const pos = b.selectionStart; renderSeletor(); const nb = $("#busca"); nb.focus(); nb.setSelectionRange(pos, pos); };
+}
+
+/* ---------- Previsão ---------- */
+function renderPrevisao() {
+  const cfg = S.cfg, r = ritmoAtual(), ritmo = UI.prevModo === "ritmo" && r;
+  const base = prever({ritmo, usarSemestre: UI.prevUsarSemestre});
+  const p = UI.reprovar.size ? prever({ritmo, usarSemestre: UI.prevUsarSemestre, reprovar: UI.reprovar}) : base;
+  const restam = cfg.prazo - S.periodoAtual + 1, estoura = p.periodos > restam;
+  const cls = p.erro || estoura ? "ruim" : UI.reprovar.size && p.periodos > base.periodos ? "neutro" : "bom";
+  const deltaTxt = UI.reprovar.size ? (p.periodos > base.periodos ? `<b style="color:var(--erro)">+${p.periodos - base.periodos} período(s)</b> por causa da reprovação simulada.` : `A reprovação simulada <b>não atrasa</b> a formatura.`) : "";
+  const prof = dados().prof;
+  return `
+  <div class="acoes" style="margin-bottom:16px">
+    <span class="seg"><button class="${UI.prevModo === "cap" ? "on" : ""}" data-act="prev-modo" data-m="cap">Capacidade máxima (${Lmax(1)} cr)</button><button class="${UI.prevModo === "ritmo" ? "on" : ""}" data-act="prev-modo" data-m="ritmo" ${r ? "" : "disabled"}>Meu ritmo (${r ?? "—"} cr)</button></span>
+    <label class="chip off" style="cursor:pointer;${S.estagioAtivo ? "background:var(--rosa)" : ""}"><input type="checkbox" data-campo="estagioAtivo" ${S.estagioAtivo ? "checked" : ""}> com estágio (até ${Math.min(cfg.L, +S.estagioCr || 22)} cr)</label>
+    <label class="chip off" style="cursor:pointer"><input type="checkbox" data-act="prev-usar" ${UI.prevUsarSemestre ? "checked" : ""}> começar pela grade que estou montando</label>
+    ${UI.reprovar.size ? `<button class="btn mini" data-act="limpar-rep">limpar reprovações simuladas</button>` : ""}
+  </div>
+  <div class="banner ${cls}">
+    <div class="grande">${p.erro ? "Sem previsão" : p.periodos + " períodos"}</div>
+    <div>${p.erro ? esc(p.erro) : `<b>${textoFormatura(p)}</b>.<br>`}
+      ${estoura ? `<span style="color:var(--erro);font-weight:700">Passa do prazo de integralização: restam ${restam} períodos (máximo ${cfg.prazo}).</span>` : `Dentro do prazo de integralização (restam ${restam} de ${cfg.prazo}).`}
+      ${deltaTxt ? "<br>" + deltaTxt : ""}</div>
+  </div>
+  <p class="muted peq">Estimativa automática, sem o modelo de otimização: a cada período entram primeiro as obrigatórias que destravam mais disciplinas, depois as eletivas (priorizando suas áreas de interesse), respeitando oferta par/ímpar, pré-requisitos, horários, até ${p.cap} créditos${S.estagioAtivo ? " (limite do estágio; as obrigatórias entram antes de eletivas, humanas e livres)" : ""} e até ${cfg.Q} matérias pesadas. Só o 1º período é para matrícula; os outros são previsão. Use <b>“e se eu reprovar?”</b> para recalcular a rota.</p>
+  <div class="planos">${p.planos.map(pl => `
+    <article class="plano"><header><h3>Plano ${pl.t} · ${ord(pl.s)} período</h3><p>${pl.sem ? pl.sem + " · " : ""}semestre ${parNome(pl.par)}${pl.estagio ? " · com estágio (" + pl.cap + " cr)" : ""}${pl.t === 1 && UI.prevUsarSemestre && (S.semestre.length || S.extras.length) ? " · sua grade" : ""}</p></header>
+      <ul>${pl.itens.map(e => { const c = G.C[e.nome], rep = pl.t === 1 && UI.reprovar.has(e.nome);
+        return `<li class="${rep ? "rep" : ""}"><span class="sq" style="background:${TIPO_COR[c.tipo]}"></span><span class="n" title="${esc(TIPO_NOME[c.tipo])} · nível ${c.nivel}${prof[c.nome] > 1 ? " · cadeia de " + prof[c.nome] : ""}"><span class="dot n${c.nivel}"></span> ${esc(c.nome)}</span>
+          <span>${pl.t === 1 ? `<button class="btn mini" data-act="reprovar" data-nome="${esc(c.nome)}">${rep ? "desfazer" : "e se eu reprovar?"}</button>` : c.creditos + "cr"}</span></li>`; }).join("")}
+        ${pl.livres ? `<li><span class="sq" style="background:var(--t-livre)"></span><span>Livres (a escolher)</span><span>${pl.livres}cr</span></li>` : ""}
+        ${pl.humanas ? `<li><span class="sq" style="background:var(--t-hum)"></span><span>Humanas (a escolher)</span><span>${pl.humanas}cr</span></li>` : ""}
+        ${!pl.itens.length && !pl.livres && !pl.humanas ? `<li><span></span><span class="muted">nada pode ser cursado neste período</span><span></span></li>` : ""}
+      </ul>
+      <footer><span><b>${pl.cr}</b> créditos</span><span>carga <b>${pl.carga}</b></span><span><b>${pl.dif}</b> pesadas</span></footer></article>`).join("")}
+  </div>`;
+}
+
+/* ---------- Mapa da grade ---------- */
+function renderMapa() {
+  const d = dados(), feitas = d.feitas, noSem = new Set(S.semestre.map(s => s.nome));
+  const periodos = [...new Set(G.lista.filter(c => c.tipo === "obrigatoria").map(c => c.periodo))].sort((a, b) => a - b);
+  const cols = periodos.map(p => ({rot: ord(p) + " período", nomes: G.lista.filter(c => c.tipo === "obrigatoria" && c.periodo === p).map(c => c.nome)}));
+  const NW = 156, NH = 42, GX = 196, GY = 54, X0 = 16, Y0 = 46;
+  const pos = {};
+  const posiciona = (nomes, ci, ordenar = true) => {
+    let lst = nomes.map((n, i) => { const ps = G.C[n].pre.filter(p => pos[p]); return {n, k: ps.length ? soma(ps, p => pos[p].y) / ps.length : Y0 + i * GY}; });
+    if (ordenar) lst.sort((a, b) => a.k - b.k);
+    lst.forEach((o, i) => pos[o.n] = {x: X0 + ci * GX, y: Y0 + i * GY});
+  };
+  cols.forEach((c, ci) => posiciona(c.nomes, ci, ci > 0));
+  if (UI.mapaElet) {
+    const el = G.lista.filter(c => c.tipo === "eletiva").map(c => c.nome);
+    const ord_ = el.map((n, i) => { const ps = G.C[n].pre.filter(p => pos[p]); return {n, k: ps.length ? soma(ps, p => pos[p].y) / ps.length : 9999 + i}; }).sort((a, b) => a.k - b.k).map(o => o.n);
+    const h = Math.ceil(ord_.length / 2);
+    cols.push({rot: "Eletivas", nomes: ord_.slice(0, h)}, {rot: "", nomes: ord_.slice(h)});
+    cols.slice(-2).forEach((c, j) => c.nomes.forEach((n, i) => pos[n] = {x: X0 + (cols.length - 2 + j) * GX, y: Y0 + i * GY}));
+  }
+  const W = X0 * 2 + cols.length * GX - (GX - NW), H = Y0 + Math.max(...cols.map(c => c.nomes.length)) * GY + 10;
+  const sel = UI.mapaSel && G.C[UI.mapaSel] && pos[UI.mapaSel] ? UI.mapaSel : null;
+  const anc = sel ? ancestrais(sel) : new Set(), desc = sel ? descendentes(sel) : new Set();
+  const visivel = n => !sel || n === sel || anc.has(n) || desc.has(n);
+  let arestas = "";
+  for (const n of Object.keys(pos)) for (const p of G.C[n].pre) {
+    if (!pos[p]) continue;
+    const a = pos[p], b = pos[n];
+    const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, dx = Math.max(30, (x2 - x1) / 2);
+    let cor = "#C9BFC3", w = 1.4, op = sel ? .12 : .9;
+    if (sel && (n === sel || anc.has(n)) && anc.has(p)) { cor = "var(--roxo2)"; w = 2.6; op = 1; }
+    if (sel && (p === sel || desc.has(p)) && desc.has(n)) { cor = "var(--rosa2)"; w = 2.6; op = 1; }
+    arestas += `<path d="M${x1} ${y1} C${x1 + dx} ${y1},${x2 - dx} ${y2},${x2} ${y2}" fill="none" stroke="${cor}" stroke-width="${w}" opacity="${op}"/>`;
+  }
+  const quebra = nome => {
+    const pal = nome.split(" "), lin = [""];
+    for (const w of pal) { if ((lin[lin.length - 1] + " " + w).trim().length > 21 && lin[lin.length - 1]) lin.push(w); else lin[lin.length - 1] = (lin[lin.length - 1] + " " + w).trim(); }
+    if (lin.length > 2) { lin.length = 2; lin[1] = lin[1].slice(0, 19) + "…"; }
+    return lin;
+  };
+  let nos = "";
+  for (const [n, {x, y}] of Object.entries(pos)) {
+    const c = G.C[n], st = situacao(n, feitas);
+    let fill = "#fff", txt = "#262626", dash = "";
+    if (st.estado === "feita") { fill = "var(--roxo)"; txt = "#fff"; }
+    else if (noSem.has(n)) fill = "#FFE08A";
+    else if (st.estado === "livre" || st.estado === "adiantada") fill = "var(--rosa)";
+    else dash = 'stroke-dasharray="4 3"';
+    const garg = c.tipo === "obrigatoria" && d.destravaTotal[n] >= 4;
+    const lin = quebra(n);
+    nos += `<g class="no" data-act="mapa-sel" data-nome="${esc(n)}" opacity="${visivel(n) ? 1 : .22}">
+      <rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="7" fill="${fill}" stroke="${n === sel ? "var(--roxo2)" : garg ? "var(--erro)" : "#262626"}" stroke-width="${n === sel ? 4 : garg ? 2.8 : 1.6}" ${dash}/>
+      <circle cx="${x + 11}" cy="${y + NH / 2}" r="4.5" class="n${c.nivel}" fill="var(--n${c.nivel})" stroke="#262626" stroke-width="1"/>
+      ${lin.map((l, i) => `<text x="${x + 21}" y="${y + NH / 2 + (i - (lin.length - 1) / 2) * 13 + 4}" fill="${txt}">${esc(l)}</text>`).join("")}
+      ${d.destravaTotal[n] ? `<circle cx="${x + NW - 2}" cy="${y + 2}" r="9.5" fill="${garg ? "var(--erro)" : "#fff"}" stroke="#262626" stroke-width="1.3"/><text x="${x + NW - 2}" y="${y + 6}" text-anchor="middle" fill="${garg ? "#fff" : "#262626"}" style="font-size:10.5px;font-weight:700">${d.destravaTotal[n]}</text>` : ""}
+      <title>${esc(n)}: destrava ${d.destravaTotal[n]} disciplina(s)</title></g>`;
+  }
+  const titulos = cols.map((c, i) => c.rot ? `<text x="${X0 + i * GX}" y="24" style="font:700 17px 'Barlow Condensed',sans-serif;text-transform:uppercase" fill="#262626">${c.rot}</text>` : "").join("");
+  let det = `<p class="muted">Clique numa disciplina para ver o que ela exige e o que ela destrava.</p>`;
+  if (sel) {
+    const c = G.C[sel], st = situacao(sel, feitas), direto = G.filhos[sel];
+    const podeAdd = st.estado === "livre" && !noSem.has(sel);
+    det = `<div class="detalhe">
+      <div><h3 style="font-size:24px">${esc(sel)}</h3>
+        <p style="margin:4px 0"><span class="tag tg-${c.tipo}">${TIPO_NOME[c.tipo]}</span> ${c.periodo ? ord(c.periodo) + " período · " : ""}${c.creditos} créditos · nível ${c.nivel} (${NIVEL_NOME[c.nivel]}) · abre em semestre ${c.oferta.map(parNome).join(" e ")}${c.unificada ? " · unificada" : ""}${c.area && c.tipo === "eletiva" ? " · " + esc(c.area) : ""}</p>
+        <p class="peq" style="margin:4px 0">Horários${c.unificada ? " (unificada: abre todo semestre; no período certo há turma da ECI)" : ""}:</p>
+        ${c.oferta.map(par => `<p class="peq" style="margin:2px 0 2px 10px"><b>Semestre ${parNome(par)}:</b> ${turmaIds(c, par).map(t => (turmaIds(c, par).length > 1 ? esc(nomeTurma(c, t)) + ": " : "") + fmtSlots(slotsDe(sel, t, par))).join(" | ")}</p>`).join("")}
+        <p style="margin:6px 0"><b>Para você agora:</b> ${{feita: "já aprovada ✓", livre: "pode cursar neste semestre", adiantada: "pode, mas adiantada: " + st.motivo, bloqueada: st.motivo, fora: st.motivo}[st.estado]}</p>
+        ${podeAdd ? `<button class="btn pri" data-act="add-sem" data-nome="${esc(sel)}">+ Pôr na grade do semestre</button>` : ""}
+        <button class="btn" data-act="mapa-sel" data-nome="">Limpar seleção</button></div>
+      <div><h4 style="color:var(--roxo2)">Exige (${anc.size})</h4>${anc.size ? `<ul>${[...anc].map(a => `<li>${esc(a)}${feitas.has(a) ? " ✓" : ""}</li>`).join("")}</ul>` : `<p class="muted peq">Nenhum pré-requisito.</p>`}</div>
+      <div><h4 style="color:var(--rosa2)">Destrava (${desc.size})</h4>${desc.size ? `<ul>${[...desc].map(a => `<li>${direto.includes(a) ? "<b>" + esc(a) + "</b>" : esc(a)}</li>`).join("")}</ul><p class="muted peq">Em negrito: destravadas diretamente.</p>` : `<p class="muted peq">Não é pré-requisito de nenhuma.</p>`}</div></div>`;
+  }
+  const garg = G.lista.filter(c => c.tipo === "obrigatoria" && d.destravaTotal[c.nome] >= 4).sort((a, b) => d.destravaTotal[b.nome] - d.destravaTotal[a.nome]);
+  return `
+  <section class="box"><h2>Mapa da grade</h2>
+    <p class="lead">Grafo de dependências: cada seta vai do pré-requisito para a disciplina que ele libera. O número no canto é quantas disciplinas ela destrava; em <b style="color:var(--erro)">vermelho</b>, as disciplinas gargalo.</p>
+    <div class="acoes" style="margin-bottom:10px">
+      <label class="chip off" style="cursor:pointer"><input type="checkbox" data-act="mapa-elet" ${UI.mapaElet ? "checked" : ""}> mostrar eletivas</label>
+      <div class="legenda"><span><i class="sw" style="background:var(--roxo)"></i>aprovada</span><span><i class="sw" style="background:#FFE08A"></i>na grade do semestre</span><span><i class="sw" style="background:var(--rosa)"></i>pode cursar agora</span><span><i class="sw" style="border-style:dashed"></i>ainda não</span><span><i class="sw" style="border-color:var(--erro);border-width:2.5px"></i>gargalo</span></div>
+    </div>
+    <div class="mapa-wrap"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${titulos}${arestas}${nos}</svg></div>
+  </section>
+  <section class="box">${det}</section>
+  <section class="box"><h2>Disciplinas gargalo</h2><p class="lead">As que mais travam o curso quando ficam para trás.</p>
+    ${garg.map(c => `<span class="chip ${feitas.has(c.nome) ? "feita" : ""}" data-act="mapa-sel" data-nome="${esc(c.nome)}">${esc(c.nome)} <b>· ${d.destravaTotal[c.nome]}</b></span>`).join("")}
+  </section>`;
+}
+
+/* ---------- Eletivas ---------- */
+function renderEletivas() {
+  const feitas = aprovadaSet(), noSem = new Set(S.semestre.map(s => s.nome));
+  const el = G.lista.filter(c => c.tipo === "eletiva");
+  const areas = [...new Set(el.map(c => c.area))];
+  const areaFeita = {}; for (const c of el) if (feitas.has(c.nome)) areaFeita[c.area] = (areaFeita[c.area] || 0) + 1;
+  const outra = paridadeAtual() === "par" ? "impar" : "par";
+  const status = c => {
+    if (feitas.has(c.nome)) return {cls: "fe", txt: "já cursada ✓", n: -1};
+    const st = situacao(c.nome, feitas);
+    if (st.estado === "livre") return {cls: "ok", txt: noSem.has(c.nome) ? "na sua grade deste semestre" : "pode cursar agora", n: 3};
+    if (st.estado === "fora") { const prox = situacao(c.nome, feitas, S.periodoAtual + 1, outra); return prox.estado === "livre" ? {cls: "av", txt: "abre no próximo semestre", n: 1} : {cls: "er", txt: prox.motivo || st.motivo, n: 0}; }
+    return {cls: "er", txt: st.motivo, n: 0};
+  };
+  const nota = c => { const s = status(c); if (s.n < 0) return -99; return (S.interesses.includes(c.area) ? 6 : 0) + (areaFeita[c.area] || 0) * 2 + s.n * 1.5 - c.nivel * .5; };
+  const motivos = c => { const m = []; if (S.interesses.includes(c.area)) m.push("área de interesse"); if (areaFeita[c.area]) m.push(`você já fez ${areaFeita[c.area]} de ${c.area}`); const s = status(c); if (s.n === 3) m.push("disponível agora"); if (c.nivel <= 2) m.push("nível leve"); return m; };
+  const sug = el.filter(c => !feitas.has(c.nome)).sort((a, b) => nota(b) - nota(a)).slice(0, 4);
+  const carta = (c, destaque) => { const s = status(c);
+    return `<div class="carta ${destaque ? "sug" : ""} ${s.cls === "fe" ? "feita" : ""}"><h4><span class="dot n${c.nivel}"></span> ${esc(c.nome)}</h4>
+      <div class="peq muted">${c.creditos} cr · nível ${c.nivel} · ${c.oferta.map(parNome).join("/")} · ${fmtSlots(slotsDe(c.nome, turmaIds(c)[0]))}</div>
+      ${c.pre.length ? `<div class="peq">Pré-requisitos: ${c.pre.map(p => esc(p) + (feitas.has(p) ? " ✓" : "")).join(", ")}</div>` : ""}
+      <div class="st ${s.cls}">${esc(s.txt)}</div>
+      ${destaque ? `<div class="peq">Por quê: ${motivos(c).join(", ") || "boa opção para fechar créditos"}</div>` : ""}
+      ${s.n === 3 && !noSem.has(c.nome) ? `<div><button class="btn mini pri" data-act="add-sem" data-nome="${esc(c.nome)}">+ pôr na grade</button></div>` : ""}</div>`; };
+  const p = progresso();
+  return `
+  <section class="box"><h2>Eletivas por área</h2>
+    <p class="lead">Escolha suas áreas de interesse: as sugestões levam em conta isso e o que você já cursou. Créditos de eletivas: <b>${Math.min(p.e.feito, p.e.total)} / ${p.e.total}</b>.</p>
+    <div class="interesses">${areas.map(a => `<span class="chip ${S.interesses.includes(a) ? "on" : ""}" data-act="interesse" data-area="${esc(a)}">${S.interesses.includes(a) ? "♥ " : ""}${esc(a)}</span>`).join("")}</div>
+  </section>
+  <h2 style="font-size:28px;margin:0 0 12px">Sugeridas para você</h2>
+  <div class="cartas" style="margin-bottom:26px">${sug.map(c => carta(c, true)).join("") || `<p>Você já cursou todas as eletivas da grade.</p>`}</div>
+  ${areas.map(a => `<div class="area-tit"><h3>${esc(a)}</h3><span class="muted peq">${el.filter(c => c.area === a).length} eletivas</span></div>
+    <div class="cartas">${el.filter(c => c.area === a).map(c => carta(c, false)).join("")}</div>`).join("")}
+  <p class="muted peq" style="margin-top:18px">As áreas foram atribuídas a partir dos nomes das disciplinas; uma coluna <i>area</i> na aba <i>disciplinas</i> da planilha substitui essa classificação.</p>`;
+}
+
+/* ================================================================
+   MODAIS
+   ================================================================ */
+function abrirModal(html) { const m = $("#modal"); m.innerHTML = `<div class="janela">${html}</div>`; m.hidden = false; }
+function fecharModal() { const m = $("#modal"); m.hidden = true; m.innerHTML = ""; }
+function confirmar(titulo, texto, rotulo, fn) {
+  abrirModal(`<h2>${titulo}</h2><p>${texto}</p><div class="rodape"><button class="btn" data-act="fechar">Cancelar</button><button class="btn pri" id="okConf">${rotulo}</button></div>`);
+  $("#okConf").onclick = () => { fecharModal(); fn(); };
+}
+function modalPlanoB(nome) {
+  const r = planoB(nome), c = G.C[nome];
+  abrirModal(`<h2>Plano B: ${esc(nome)}</h2>
+    <p class="muted">Perdeu a vaga ou o horário não encaixa? Alternativas que cabem na sua grade atual, sem choque e respeitando pré-requisitos e o limite de créditos.</p>
+    <h3 style="font-size:19px;margin-top:10px">Outras turmas de ${esc(nome)}</h3>
+    ${r.turmas.length ? r.turmas.map(t => `<div class="linha-ck"><span style="flex:1">Turma ${esc(nomeTurma(c, t))}: ${fmtSlots(slotsDe(nome, t))}</span><button class="btn mini pri" data-act="turma" data-nome="${esc(nome)}" data-turma="${esc(t)}">usar esta turma</button></div>`).join("")
+      : `<p class="muted peq">${turmaIds(c).length > 1 ? "As outras turmas também chocam com a sua grade." : "Só há uma turma cadastrada (uma coluna <i>turma</i> na aba <i>horarios</i> permite cadastrar mais)."}</p>`}
+    ${r.eqs.length ? `<h3 style="font-size:19px;margin-top:10px">Equivalências cadastradas</h3>${r.eqs.map(e => `<p class="peq">${esc(e.origem)} → ${esc(e.destino)}</p>`).join("")}` : ""}
+    <h3 style="font-size:19px;margin-top:10px">Disciplinas para pôr no lugar</h3>
+    ${r.cand.length ? r.cand.map(x => `<div class="linha-ck"><span class="dot n${x.d.nivel}"></span><div style="flex:1"><b>${esc(x.d.nome)}</b> <span class="tag tg-${x.d.tipo}">${TIPO_NOME[x.d.tipo]}</span><br><span class="peq muted">${x.d.creditos} cr · ${fmtSlots(slotsDe(x.d.nome, x.tu))}${x.por.length ? " · " + x.por.join(", ") : ""}</span></div>
+        <button class="btn mini pri" data-act="trocar" data-de="${esc(nome)}" data-para="${esc(x.d.nome)}" data-turma="${esc(x.tu)}">trocar</button></div>`).join("")
+      : `<p class="muted peq">Nenhuma disciplina disponível encaixa nos horários livres.</p>`}
+    <div class="rodape"><button class="btn" data-act="rem-sem" data-nome="${esc(nome)}">Só remover ${esc(nome)}</button><button class="btn pri" data-act="fechar">Fechar</button></div>`);
+}
+function modalExtra(id) {
+  const x = S.extras.find(e => e.id === id) || {id: null, nome: "", tipo: "livre", creditos: 2, slots: []};
+  const slots = x.slots.length ? x.slots : [{dia: "SEG", ini: 18, fim: 20}];
+  const linhaSlot = s => `<div class="slot-lin"><select class="sdia">${DIAS.map(d => `<option value="${d}" ${d === s.dia ? "selected" : ""}>${DIA_NOME[d]}</option>`).join("")}</select>
+    <input class="sini" type="number" min="6" max="23" value="${s.ini}"><input class="sfim" type="number" min="7" max="24" value="${s.fim}"><button class="btn mini" onclick="this.parentElement.remove()">×</button></div>`;
+  abrirModal(`<h2>${x.id ? "Editar" : "Adicionar"} livre / humanas</h2>
+    <p class="muted">Livres e humanas não estão na grade do curso: informe nome, créditos e, se já souber, o horário (entra na checagem de choque).</p>
+    <div class="campos" style="grid-template-columns:2fr 1fr 1fr">
+      <label class="campo">Nome<input id="xNome" value="${esc(x.nome)}" placeholder="ex.: Inglês Instrumental"></label>
+      <label class="campo">Tipo<select id="xTipo"><option value="livre" ${x.tipo === "livre" ? "selected" : ""}>Livre</option><option value="humana" ${x.tipo === "humana" ? "selected" : ""}>Humanas</option></select></label>
+      <label class="campo">Créditos<input id="xCr" type="number" min="1" max="12" value="${x.creditos}"></label>
+    </div>
+    <p style="margin:14px 0 6px"><b>Horários</b> <span class="muted peq">(dia, início, fim — deixe sem linhas se ainda não sabe)</span></p>
+    <div id="xSlots">${x.slots.length || !x.id ? slots.map(linhaSlot).join("") : ""}</div>
+    <button class="btn mini" id="xMais">+ horário</button>
+    <div class="rodape"><button class="btn" data-act="fechar">Cancelar</button><button class="btn pri" id="xOk">Salvar</button></div>`);
+  $("#xMais").onclick = () => $("#xSlots").insertAdjacentHTML("beforeend", linhaSlot({dia: "SEG", ini: 18, fim: 20}));
+  $("#xOk").onclick = () => {
+    const nome = $("#xNome").value.trim(); if (!nome) { toast("Dê um nome à disciplina."); return; }
+    const sl = [...document.querySelectorAll("#xSlots .slot-lin")].map(l => ({dia: $(".sdia", l).value, ini: +$(".sini", l).value, fim: +$(".sfim", l).value})).filter(s => s.fim > s.ini);
+    const novo = {id: x.id || Date.now().toString(36), nome, tipo: $("#xTipo").value, creditos: Math.max(1, +$("#xCr").value || 1), slots: sl};
+    S.extras = x.id ? S.extras.map(e => e.id === x.id ? novo : e) : [...S.extras, novo];
+    fecharModal(); commit();
+  };
+}
+function modalConcluir() {
+  const its = itensSemestre();
+  abrirModal(`<h2>Concluir semestre</h2>
+    <p class="muted">Desmarque o que você <b>não</b> passou. O que foi aprovado entra no histórico, o período avança e o que reprovou volta para a lista de pendentes.</p>
+    ${its.map(i => `<label class="linha-ck"><input type="checkbox" class="ckAprov" data-id="${esc(i.id)}" checked> <span style="flex:1">${esc(i.nome)}</span><span class="tag tg-${i.tipo}">${TIPO_NOME[i.tipo]}</span> <span class="peq">${i.cr} cr</span></label>`).join("")}
+    <div class="rodape"><button class="btn" data-act="fechar">Cancelar</button><button class="btn pri" id="cOk">Concluir e avançar para o ${ord(S.periodoAtual + 1)} período</button></div>`);
+  $("#cOk").onclick = () => {
+    const ok = new Set([...document.querySelectorAll(".ckAprov")].filter(c => c.checked).map(c => c.dataset.id));
+    let rep = 0;
+    for (const i of its) {
+      if (!ok.has(i.id)) { rep++; continue; }
+      if (i.disc) S.aprovadas.push(i.nome);
+      else if (i.tipo === "livre") S.livresFeitos += i.cr; else S.humanasFeitos += i.cr;
+    }
+    S.aprovadas = [...new Set(S.aprovadas)];
+    S.periodoAtual++; if (S.paridade !== "auto") S.paridade = S.paridade === "par" ? "impar" : "par";
+    if (S.semestreLetivo) S.semestreLetivo = somaSemestre(S.semestreLetivo, 1) || S.semestreLetivo;
+    S.semestre = []; S.extras = []; UI.reprovar.clear();
+    fecharModal(); S.aba = "previsao"; commit();
+    toast(rep ? `Semestre concluído. ${rep} reprovação(ões): a previsão já recalculou a rota.` : "Semestre concluído!");
+  };
+}
+function modalConfig() {
+  const c = S.cfg;
+  const n = (k, rot, ajuda = "") => `<label class="campo">${rot}<input type="number" data-cfg="${k}" value="${c[k]}">${ajuda ? `<span class="muted peq" style="font-weight:400">${ajuda}</span>` : ""}</label>`;
+  abrirModal(`<h2>Configurações</h2>
+    <h3 style="font-size:19px;margin:10px 0 8px">Regras do curso</h3>
+    <div class="campos">${n("L", "Máx. de créditos/período")}${n("Lmin", "Mín. de créditos/período")}${n("Q", "Máx. de matérias pesadas")}${n("limiar", "Nível que conta como pesada", "4 = difícil")}
+      ${n("k", "Tolerância de adiantamento", "períodos antes do recomendado")}${n("prazo", "Prazo de integralização", "máximo de períodos")}${n("cargaMax", "Carga de referência", "créditos × nível")}</div>
+    <h3 style="font-size:19px;margin:16px 0 8px">Créditos exigidos para formar</h3>
+    <div class="campos">${n("totEletivas", "Eletivas")}${n("totLivres", "Livres")}${n("totHumanas", "Humanas")}</div>
+    <label class="linha-ck" style="margin-top:12px"><input type="checkbox" data-cfg="bloquearPre" ${c.bloquearPre ? "checked" : ""}> Bloquear (em vez de só avisar) disciplinas sem pré-requisito cumprido</label>
+    <h3 style="font-size:19px;margin:16px 0 8px">Grade curricular</h3>
+    <p class="peq muted">Em uso: ${S.gradeCustom ? "grade importada" : "Disciplinas_v2.xlsx (embutida)"} · ${G.lista.length} disciplinas. Para outro curso ou currículo, importe uma planilha com as abas <i>disciplinas</i>, <i>prerequisitos</i> e <i>horarios</i> (opcional: <i>corequisitos</i>, colunas <i>turma</i>, <i>paridade</i> (par/impar) e <i>rotulo</i> em horarios, colunas <i>area</i> e <i>codigo</i> (código UFRJ, usado para ler o BOA) em disciplinas).</p>
+    <div class="acoes"><button class="btn" data-act="importar-grade">⬆ Importar grade (.xlsx)</button>${S.gradeCustom ? `<button class="btn" data-act="grade-padrao">Voltar à grade padrão</button>` : ""}</div>
+    <div class="rodape"><button class="btn" data-act="zerar">Apagar meus dados</button><button class="btn pri" data-act="fechar">Pronto</button></div>`);
+  document.querySelectorAll("[data-cfg]").forEach(i => i.onchange = () => {
+    S.cfg[i.dataset.cfg] = i.type === "checkbox" ? i.checked : Math.max(0, +i.value || 0); CACHE = null; salvar(); render();
+  });
+}
+
+/* ================================================================
+   IMPORTAÇÃO E EXPORTAÇÃO
+   ================================================================ */
+async function lerArquivoAluno(f) {
+  const ext = f.name.split(".").pop().toLowerCase();
+  if (ext === "json") {
+    const s = JSON.parse(await f.text());
+    if (!s.cfg) throw new Error("Esse JSON não é um backup do Otimizador Curricular.");
+    confirmar("Restaurar backup", "Isso substitui todos os seus dados atuais pelos do arquivo.", "Restaurar", () => {
+      S = {...estadoPadrao(), ...s, cfg: {...estadoPadrao().cfg, ...s.cfg}}; G = construirGrade(S.gradeCustom || GRADE_PADRAO); commit(); toast("Backup restaurado.");
+    });
+    return;
+  }
+  let linhas = [], situacaoArq = null, fonte = "lista";
+  if (ext === "xlsx" || ext === "xls") {
+    await carregarScript(XLSX_URL);
+    const wb = XLSX.read(await f.arrayBuffer(), {type: "array"});
+    if (wb.Sheets.disciplinas) { await importarGradeWb(wb); return; }
+    const aba = wb.Sheets.aprovadas || wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(aba, {header: 1, defval: null});
+    const cab = (rows[0] || []).map(norm); const ci = Math.max(0, cab.indexOf("nome"));
+    linhas = rows.slice(cab.includes("nome") ? 1 : 0).map(r => r[ci]).filter(x => x != null && String(x).trim()).map(x => String(x).trim());
+    if (wb.Sheets.situacao) {
+      situacaoArq = {};
+      for (const r of XLSX.utils.sheet_to_json(wb.Sheets.situacao, {defval: null})) if (r.campo && r.valor != null && r.valor !== "") situacaoArq[String(r.campo).trim()] = r.valor;
+    }
+    fonte = "planilha";
+  } else if (ext === "pdf") {
+    const res = interpretarPdf(await textoPdf(f, true)) || interpretarPdf(await textoPdf(f, false));
+    if (res) { revisarImportacao(res); return; }
+    // PDF sem código de disciplina (outro formato): procura os nomes da grade no texto
+    const T = " " + norm(await textoPdf(f, true)) + " ";
+    const achadas = [];
+    for (const c of G.lista) if (T.includes(" " + norm(c.nome) + " ")) achadas.push({nome: c.nome, curto: norm(c.nome).length <= 3});
+    for (const e of S.equivalencias) if (T.includes(" " + norm(e.origem) + " ") && !achadas.some(a => a.nome === e.destino)) achadas.push({nome: e.destino, curto: false, via: e.origem});
+    revisarImportacao({achadas, desconhecidas: [], situacao: null, fonte: "PDF"});
+    return;
+  } else {
+    linhas = (await f.text()).split(/\r?\n/).map(l => l.split(/[;,\t]/)[0].trim()).filter(Boolean);
+    if (linhas.length && norm(linhas[0]) === "nome") linhas.shift();
+  }
+  const achadas = [], desconhecidas = [];
+  const porNorm = {}; for (const c of G.lista) porNorm[norm(c.nome)] = c.nome;
+  const eqNorm = {}; for (const e of S.equivalencias) eqNorm[norm(e.origem)] = e.destino;
+  for (const l of linhas) {
+    const n = porNorm[norm(l)] || eqNorm[norm(l)] || G.porCodigo[l.trim().toUpperCase()];
+    if (n) { if (!achadas.some(a => a.nome === n)) achadas.push({nome: n}); }
+    else desconhecidas.push({orig: l, sug: sugestaoNome(l)});
+  }
+  revisarImportacao({achadas, desconhecidas, situacao: situacaoArq, fonte});
+}
+/* ---- leitura de PDF da UFRJ (BOA e histórico), sempre pelo código da disciplina ---- */
+async function textoPdf(f, ordenar) {
+  await carregarScript(PDFJS_URL);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+  const pdf = await pdfjsLib.getDocument({data: new Uint8Array(await f.arrayBuffer())}).promise;
+  let txt = "";
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const pg = await pdf.getPage(i), tc = await pg.getTextContent();
+    const its = tc.items.filter(x => x.str.trim());
+    if (!ordenar) { txt += its.map(x => x.str).join(" ") + "\n"; continue; }
+    // reconstrói as linhas como aparecem na tela (o BOA vem em página girada 90°)
+    const vp = pg.getViewport({scale: 1}), linhas = [];
+    const pos = its.map(x => { const t = pdfjsLib.Util.transform(vp.transform, x.transform); return {str: x.str, x: t[4], y: t[5]}; });
+    for (const it of pos.sort((a, b) => a.y - b.y)) {
+      const l = linhas.find(l => Math.abs(l.y - it.y) < 3);
+      if (l) l.its.push(it); else linhas.push({y: it.y, its: [it]});
+    }
+    txt += linhas.map(l => l.its.sort((a, b) => a.x - b.x).map(x => x.str).join(" ")).join("\n") + "\n";
+  }
+  return txt;
+}
+function marcasCodigo(T) {   // cada código de disciplina e o texto até o próximo código
+  const ms = [...T.matchAll(/\b([A-Z]{3}[A-Z0-9]\d{2})\b/g)].map(m => ({cod: m[1], ini: m.index, fim: m.index + m[0].length}));
+  ms.forEach((m, i) => m.seg = T.slice(m.fim, i + 1 < ms.length ? ms[i + 1].ini : T.length));
+  return ms;
+}
+const nomeAntesDoNumero = seg => seg.trim().split(/\s\d+\.\d/)[0].trim();
+function lerBOA(T) {
+  // linha aprovada: "COD Nome Cred CH Per  COD Nome Cred CH Grau"; cursando: "COD Nome Cred CH [Per] Cursando"
+  const ms = marcasCodigo(T), aprov = [], cursando = [];
+  for (let i = 0; i < ms.length; i++) {
+    const m = ms[i], n = ms[i + 1];
+    if (/Cursando/.test(m.seg)) { cursando.push({cod: m.cod, nome: nomeAntesDoNumero(m.seg)}); continue; }
+    if (!n || /Inscri[çc][ãa]o|NCC/.test(m.seg) || !/\d+\.\d\s+\d+(\s+\d+)?\s*$/.test(m.seg)) continue;
+    const g = /(\d+\.\d)\s+(\d+)\s+(\d{1,2}\.\d)(?!\d)/.exec(n.seg);
+    if (!g) continue;
+    aprov.push({cod: m.cod, cr: +g[1], grau: +g[3], nome: nomeAntesDoNumero(n.seg), via: n.cod !== m.cod ? n.cod : null});
+    i++;
+  }
+  const r = {tipo: "BOA", aprov, cursando};
+  let m = /Per[ií]odos Integralizados[^:]*:\s*(\d+)/i.exec(T);
+  if (m) r.integralizados = +m[1];
+  m = /Prazo m[aá]ximo de integraliza[çc][ãa]o:\s*(\d+)/i.exec(T);
+  if (m) r.prazo = +m[1];
+  if (r.integralizados == null) {   // quando o PDF lista os rótulos juntos e depois os valores
+    m = /\b(\d{1,2})\s+(\d{1,2})\s+\d{3,5}\.\d\s+\d{1,3}\.\d\s+\d{1,2}\.\d\s+\d{1,3}\.\d\b/.exec(T);
+    if (m) { r.integralizados = +m[1]; r.prazo = r.prazo || +m[2]; }
+  }
+  return r;
+}
+function lerHistorico(T) {
+  // boletim e histórico do SIGA: "COD Nome CrR CH Grau CrO Pontos SF"; no boletim, o semestre em curso vem com grau "I"
+  const tab = T.slice(Math.max(0, T.search(/Per[ií]odo\s+C[óo]digo/)));
+  const aprov = [], cursando = [], sems = new Set();
+  for (const m of tab.matchAll(/\b(20\d\d)\/([12])\b/g)) sems.add(m[1] + "." + m[2]);   // 20XX/3 = período de verão, não conta
+  for (const m of marcasCodigo(tab)) {
+    const seg = m.seg.split("Prof.")[0].split("Docente")[0];
+    const cur = /(\d+\.\d)\s+[\d,]+\.\d\s+I\s+\d+\.\d/.exec(seg);
+    if (cur) { if (!cursando.some(c => c.cod === m.cod)) cursando.push({cod: m.cod, nome: nomeAntesDoNumero(seg)}); continue; }
+    const g = /(\d+\.\d)\s+[\d,]+\.\d\s+\S+\s+\d+\.\d\s+[\d,]+\.\d\s+(AP|RFM|RF|RM|NCC|NCG)\b/.exec(seg);
+    if (!g || g[2] !== "AP") continue;
+    aprov.push({cod: m.cod, cr: +g[1], nome: nomeAntesDoNumero(seg), via: null});
+  }
+  const r = {tipo: /BOLETIM N/i.test(T) ? "boletim" : "histórico", aprov, cursando};
+  const lista = [...sems].sort();
+  if (lista.length) {
+    const ultimo = lista[lista.length - 1];
+    if (cursando.length) { r.integralizados = lista.length - 1; r.semestre = ultimo; }
+    else if (r.tipo === "boletim") { r.integralizados = lista.length; r.semestre = somaSemestre(ultimo, 1); }
+  }
+  return r;
+}
+function interpretarPdf(txt) {
+  const T = txt.replace(/\s+/g, " ");
+  const r = /BOLETIM DE ORIENTA/i.test(T) ? lerBOA(T) : /Pontos\s+SF/.test(T) ? lerHistorico(T) : null;
+  if (!r || (!r.aprov.length && !r.cursando.length)) return null;
+  const achadas = [], fora = [], humanas = {cr: 0, lista: []}, cursando = [], foraCur = [];
+  for (const a of r.aprov) {
+    const nome = G.porCodigo[a.cod];
+    if (nome) { if (!achadas.some(x => x.nome === nome)) achadas.push({nome, via: a.via ? a.via + " (equivalente)" : null}); }
+    else if (HUMANAS_COD.has(a.cod)) { if (!humanas.lista.some(h => h.cod === a.cod)) { humanas.cr += a.cr; humanas.lista.push(a); } }
+    else if (!fora.some(x => x.cod === a.cod)) fora.push(a);
+  }
+  for (const c of r.cursando) {
+    const nome = G.porCodigo[c.cod];
+    if (nome) { if (!cursando.includes(nome)) cursando.push(nome); }
+    else if (!/^EEW/.test(c.cod)) foraCur.push(c);
+  }
+  const situacao = {};
+  if (r.integralizados != null) situacao.periodo_atual = r.integralizados + 1;
+  if (r.prazo) situacao.prazo = r.prazo;
+  if (r.semestre) situacao.semestre_letivo = r.semestre;
+  situacao.faltam_humanas = Math.max(0, S.cfg.totHumanas - humanas.cr);
+  return {achadas, desconhecidas: [], situacao, fonte: {BOA: "BOA", boletim: "boletim", histórico: "histórico (PDF)"}[r.tipo], cursando: r.tipo === "histórico" ? null : cursando, fora, foraCur, humanas};
+}
+
+function revisarImportacao({achadas, desconhecidas = [], situacao, fonte, cursando = null, fora = [], foraCur = [], humanas = null}) {
+  const sit = situacao ? Object.entries(situacao).map(([k, v]) => `${esc(k)} = <b>${esc(v)}</b>`).join(" · ") : "";
+  abrirModal(`<h2>Revisar importação</h2>
+    <p class="muted">${achadas.length} disciplina(s) aprovada(s) da grade reconhecida(s) no ${esc(fonte)}. Confira antes de aplicar.${fonte === "PDF" ? " Neste PDF não há códigos de disciplina, então a busca é pelos nomes da grade; nomes oficiais diferentes não são reconhecidos (cadastre-os em Equivalências)." : ""}</p>
+    ${achadas.map(a => `<label class="linha-ck"><input type="checkbox" class="ckImp" data-nome="${esc(a.nome)}" ${a.curto ? "" : "checked"}> <span style="flex:1">${esc(a.nome)}${a.via ? ` <span class="muted peq">(via ${esc(a.via)})</span>` : ""}${a.curto ? ` <span class="muted peq">(nome curto: confira)</span>` : ""}</span></label>`).join("")}
+    ${cursando && cursando.length ? `<h3 style="font-size:19px;margin-top:14px">Cursando agora (${cursando.length})</h3>
+      <p class="muted peq" style="margin:0 0 4px">Entram em <b>Montar grade</b> como matriculadas (com o horário da grade). Ao concluir o semestre, viram aprovadas.</p>
+      ${cursando.map(nome => `<label class="linha-ck"><input type="checkbox" class="ckCur" data-nome="${esc(nome)}" checked> <span style="flex:1">${esc(nome)}</span></label>`).join("")}` : ""}
+    ${humanas && humanas.cr ? `<h3 style="font-size:19px;margin-top:14px">Humanas: ${humanas.cr} crédito(s)</h3><p class="peq muted">${humanas.lista.map(h => esc(h.nome)).join(", ")} (entram nos créditos de humanas ao aplicar a situação).</p>` : ""}
+    ${fora.length || foraCur.length ? `<h3 style="font-size:19px;margin-top:14px">Fora da grade do otimizador (${fora.length + foraCur.length})</h3>
+      <p class="peq muted">Sem equivalente na grade, então não entram: ${[...fora.map(x => esc(x.nome) + " (" + x.cod + ", " + x.cr + " cr)"), ...foraCur.map(x => esc(x.nome) + " (" + x.cod + ", cursando)")].join("; ")}. Se alguma for uma eletiva da grade, informe o código dela na coluna <i>codigo</i> da planilha de grade.</p>` : ""}
+    ${desconhecidas.length ? `<h3 style="font-size:19px;margin-top:14px">Não reconhecidas (${desconhecidas.length})</h3>
+      ${desconhecidas.map(d => `<label class="linha-ck">${d.sug ? `<input type="checkbox" class="ckImp" data-nome="${esc(d.sug)}" checked>` : `<span style="width:16px"></span>`}<span style="flex:1">"${esc(d.orig)}"${d.sug ? ` → será <b>${esc(d.sug)}</b>?` : ` <span class="muted peq">não está na grade</span>`}</span></label>`).join("")}` : ""}
+    ${sit ? `<h3 style="font-size:19px;margin-top:14px">Situação</h3><label class="linha-ck"><input type="checkbox" id="ckSit" checked><span>${sit}${fonte === "BOA" ? `<br><span class="muted peq">período atual = períodos integralizados + 1; prazo = prazo máximo de integralização do BOA.</span>` : fonte === "boletim" ? `<br><span class="muted peq">período atual = semestres cursados antes do atual + 1 (verão não conta); o semestre letivo define se a oferta é par ou ímpar.</span>` : ""}</span></label>` : ""}
+    <p style="margin-top:12px"><label><input type="radio" name="modoImp" value="substituir" checked> substituir as aprovadas atuais</label> &nbsp; <label><input type="radio" name="modoImp" value="adicionar"> somar às atuais</label></p>
+    <div class="rodape"><button class="btn" data-act="fechar">Cancelar</button><button class="btn pri" id="impOk">Aplicar</button></div>`);
+  $("#impOk").onclick = () => {
+    const nomes = [...document.querySelectorAll(".ckImp")].filter(c => c.checked).map(c => c.dataset.nome);
+    const cur = [...document.querySelectorAll(".ckCur")].filter(c => c.checked).map(c => c.dataset.nome);
+    const modo = document.querySelector("input[name=modoImp]:checked").value;
+    const usaSit = !!(situacao && $("#ckSit")?.checked);
+    aplicarAluno(S, {aprovadas: nomes, situacao: usaSit ? situacao : null}, modo);
+    if (usaSit && situacao.prazo) S.cfg.prazo = +situacao.prazo;
+    if (usaSit && situacao.semestre_letivo) { S.semestreLetivo = situacao.semestre_letivo; S.paridade = "auto"; }
+    S.semestre = S.semestre.filter(s => !S.aprovadas.includes(s.nome));
+    if (cur.length) {   // o BOA diz em que o aluno está matriculado agora
+      const base = modo === "adicionar" ? S.semestre : [];
+      const ocup = new Set(base.flatMap(s => horas(slotsDe(s.nome, s.turma))));
+      for (const nome of cur) {
+        if (S.aprovadas.includes(nome) || base.some(s => s.nome === nome)) continue;
+        const tus = turmaIds(G.C[nome]);
+        const tu = tus.find(t => horas(slotsDe(nome, t)).every(h => !ocup.has(h))) ?? tus[0];
+        horas(slotsDe(nome, tu)).forEach(h => ocup.add(h));
+        base.push({nome, turma: tu, matriculada: true});
+      }
+      S.semestre = base;
+    }
+    fecharModal(); commit(); toast(`${nomes.length} aprovada(s)${cur.length ? ` e ${cur.length} cursando` : ""} importada(s).`);
+  };
+}
+async function importarGradeWb(wb) {
+  const ler = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], {defval: null}) : [];
+  const vazio = x => x == null || String(x).trim() === "";
+  const raw = {
+    disciplinas: ler("disciplinas").filter(r => !vazio(r.nome)).map(r => ({
+      nome: String(r.nome).trim(), tipo: norm(r.tipo), periodo: vazio(r.periodo) ? null : +r.periodo, oferta: norm(r.oferta),
+      creditos: +r.creditos, nivel: +r.nivel, unificada: ["sim", "s", "1", "true"].includes(norm(r.unificada)),
+      periodo_minimo: vazio(r.periodo_minimo) ? null : +r.periodo_minimo, area: vazio(r.area) ? null : String(r.area).trim(),
+      codigo: vazio(r.codigo) ? null : String(r.codigo).trim().toUpperCase()})),
+    prerequisitos: ler("prerequisitos").filter(r => !vazio(r.nome) && !vazio(r.requisito)).map(r => [String(r.nome).trim(), String(r.requisito).trim()]),
+    corequisitos: ler("corequisitos").filter(r => !vazio(r.nome) && !vazio(r.requisito)).map(r => [String(r.nome).trim(), String(r.requisito).trim()]),
+    horarios: ler("horarios").filter(r => !vazio(r.nome) && !vazio(r.dia)).map(r => [String(r.nome).trim(), String(r.dia).trim().toUpperCase(), +r.inicio, +r.fim, vazio(r.turma) ? "A" : String(r.turma).trim(), vazio(r.paridade) ? null : norm(r.paridade), vazio(r.rotulo) ? null : String(r.rotulo).trim()]),
+  };
+  if (!raw.disciplinas.length) throw new Error("A aba disciplinas está vazia ou sem a coluna nome.");
+  const erros = validarGrade(raw);
+  if (erros.length) { abrirModal(`<h2>Grade com erros</h2><p>Corrija na planilha e importe de novo:</p><ul>${erros.slice(0, 40).map(e => `<li>${esc(e)}</li>`).join("")}</ul><div class="rodape"><button class="btn pri" data-act="fechar">Ok</button></div>`); return; }
+  confirmar("Trocar a grade curricular", `A planilha tem ${raw.disciplinas.length} disciplinas. Aprovadas e grade do semestre que não existirem na nova grade serão descartadas.`, "Trocar grade", () => {
+    S.gradeCustom = raw; G = construirGrade(raw);
+    S.aprovadas = S.aprovadas.filter(n => G.C[n]); S.semestre = S.semestre.filter(s => G.C[s.nome]);
+    S.equivalencias = S.equivalencias.filter(e => G.C[e.destino]); UI.mapaSel = null; commit(); toast("Grade curricular atualizada.");
+  });
+}
+async function exportarXlsx() {
+  await carregarScript(XLSX_URL);
+  const feitas = aprovadaSet(), cfg = S.cfg;
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([...feitas].map(nome => ({nome}))), "aprovadas");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
+    {campo: "periodo_atual", valor: S.periodoAtual, "explicação": "período do curso em que o aluno está"},
+    {campo: "faltam_eletivas", valor: Math.max(0, cfg.totEletivas - crEletivasFeitas(feitas)), "explicação": "créditos de eletivas que ainda faltam"},
+    {campo: "faltam_livres", valor: Math.max(0, cfg.totLivres - S.livresFeitos), "explicação": "créditos de livres que ainda faltam"},
+    {campo: "faltam_humanas", valor: Math.max(0, cfg.totHumanas - S.humanasFeitos), "explicação": "créditos de humanas que ainda faltam"},
+    {campo: "paridade_primeiro", valor: S.paridade === "auto" ? "" : S.paridade, "explicação": "opcional: par ou impar; se vazio, vem do período atual"},
+  ]), "situacao");
+  XLSX.writeFile(wb, "Aluno.xlsx");
+}
+
+/* ================================================================
+   EVENTOS
+   ================================================================ */
+document.addEventListener("click", ev => {
+  const el = ev.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, nome = el.dataset.nome;
+  if (el.tagName === "INPUT" && el.type === "checkbox") return; // tratados no change
+  switch (a) {
+    case "aba": S.aba = el.dataset.aba; commit(); window.scrollTo({top: 0}); break;
+    case "config": modalConfig(); break;
+    case "fechar": fecharModal(); break;
+    case "toggle": {
+      const i = S.aprovadas.indexOf(nome);
+      if (i >= 0) S.aprovadas.splice(i, 1);
+      else if (S.equivalencias.some(e => e.destino === nome)) { toast("Aprovada por equivalência: remova em Meu histórico → Equivalências."); break; }
+      else { S.aprovadas.push(nome); S.semestre = S.semestre.filter(s => s.nome !== nome); }
+      commit(); break;
+    }
+    case "marcar-periodo": {
+      const ns = G.lista.filter(c => c.tipo === "obrigatoria" && c.periodo === +el.dataset.p).map(c => c.nome);
+      const todas = ns.every(n => S.aprovadas.includes(n));
+      S.aprovadas = todas ? S.aprovadas.filter(n => !ns.includes(n)) : [...new Set([...S.aprovadas, ...ns])];
+      commit(); break;
+    }
+    case "add-sem": {
+      const c = G.C[nome]; if (S.semestre.some(s => s.nome === nome)) break;
+      const its = itensSemestre(), ocup = new Set(its.flatMap(i => horas(i.slots)));
+      const tu = turmaIds(c).find(t => horas(slotsDe(nome, t)).every(h => !ocup.has(h))) ?? turmaIds(c)[0];
+      S.semestre.push({nome, turma: tu}); commit(); toast(`${nome} entrou na grade.`); break;
+    }
+    case "rem-sem": S.semestre = S.semestre.filter(s => s.nome !== nome); fecharModal(); commit(); break;
+    case "turma": S.semestre = S.semestre.map(s => s.nome === nome ? {...s, turma: el.dataset.turma} : s); fecharModal(); commit(); toast(`${nome}: turma ${el.dataset.turma}.`); break;
+    case "planob": modalPlanoB(nome); break;
+    case "trocar": S.semestre = S.semestre.filter(s => s.nome !== el.dataset.de); S.semestre.push({nome: el.dataset.para, turma: el.dataset.turma}); fecharModal(); commit(); toast(`${el.dataset.de} → ${el.dataset.para}`); break;
+    case "extra": modalExtra(el.dataset.id); break;
+    case "rem-extra": S.extras = S.extras.filter(x => x.id !== el.dataset.id); commit(); break;
+    case "limpar": confirmar("Limpar a grade", "Tirar todas as disciplinas da grade deste semestre?", "Limpar", () => { S.semestre = []; S.extras = []; commit(); }); break;
+    case "sugerir": {
+      const faz = () => {
+        const p = el.dataset.cap ? opcoesGrade().find(o => o.cr === +el.dataset.cap)?.pl : prever({usarSemestre: false}).planos[0];
+        if (!p) { toast("Não há nada a cursar."); return; }
+        S.semestre = p.itens.map(e => ({...e}));
+        S.extras = [];
+        if (p.livres) S.extras.push({id: "auto-l", nome: "Livre (a escolher)", tipo: "livre", creditos: p.livres, slots: []});
+        if (p.humanas) S.extras.push({id: "auto-h", nome: "Humanas (a escolher)", tipo: "humana", creditos: p.humanas, slots: []});
+        S.aba = "grade"; commit(); toast(el.dataset.cap ? `Grade de até ${el.dataset.cap} créditos aplicada: confira e ajuste.` : "Grade sugerida: confira e ajuste.");
+      };
+      if (S.semestre.length || S.extras.length) confirmar("Sugerir grade", "A sugestão substitui a grade que você está montando.", "Substituir", faz); else faz();
+      break;
+    }
+    case "concluir": modalConcluir(); break;
+    case "estagio": S.estagioAtivo = el.dataset.v === "1"; commit(); break;
+    case "prev-modo": UI.prevModo = el.dataset.m; render(); break;
+    case "reprovar": UI.reprovar.has(nome) ? UI.reprovar.delete(nome) : UI.reprovar.add(nome); render(); break;
+    case "limpar-rep": UI.reprovar.clear(); render(); break;
+    case "mapa-sel": UI.mapaSel = nome || null; if (S.aba !== "mapa") S.aba = "mapa"; render(); break;
+    case "interesse": { const ar = el.dataset.area; S.interesses = S.interesses.includes(ar) ? S.interesses.filter(x => x !== ar) : [...S.interesses, ar]; commit(); break; }
+    case "eq-add": {
+      const o = $("#eqOrigem").value.trim(), d = $("#eqDestino").value;
+      if (!o) { toast("Escreva o nome da disciplina cursada."); break; }
+      S.equivalencias.push({origem: o, destino: d}); S.semestre = S.semestre.filter(s => s.nome !== d); commit(); toast(`${o} ≡ ${d}`); break;
+    }
+    case "eq-rem": S.equivalencias.splice(+el.dataset.i, 1); commit(); break;
+    case "importar": $("#arquivo").click(); break;
+    case "importar-grade": $("#arquivoGrade").click(); break;
+    case "grade-padrao": S.gradeCustom = null; G = construirGrade(GRADE_PADRAO); S.aprovadas = S.aprovadas.filter(n => G.C[n]); S.semestre = S.semestre.filter(s => G.C[s.nome]); fecharModal(); commit(); break;
+    case "exportar-xlsx": exportarXlsx().catch(e => toast(e.message)); break;
+    case "exportar-json": baixar("otimizador-curricular-backup.json", JSON.stringify(S, null, 1), "application/json"); break;
+    case "exemplo": {
+      const k = el.dataset.k;
+      confirmar("Carregar exemplo", `Carregar “${esc(ALUNOS[k].rotulo)}”? Seu histórico atual será substituído.`, "Carregar", () => {
+        const cfg = S.cfg, grade = S.gradeCustom; S = aplicarAluno({...estadoPadrao(), cfg: {...cfg}, gradeCustom: grade, aba: S.aba}, ALUNOS[k]); UI.reprovar.clear(); commit();
+      });
+      break;
+    }
+    case "zerar": confirmar("Começar do zero", "Apagar histórico, grade do semestre e equivalências?", "Apagar", () => { S = {...estadoPadrao(), gradeCustom: S.gradeCustom, cfg: S.cfg, aba: "historico"}; UI.reprovar.clear(); commit(); }); break;
+  }
+});
+document.addEventListener("change", ev => {
+  const el = ev.target;
+  if (el.dataset.campo) {
+    const k = el.dataset.campo;
+    S[k] = el.type === "checkbox" ? el.checked
+      : ["periodoAtual", "livresFeitos", "humanasFeitos", "estagioCr"].includes(k) ? Math.max(k === "periodoAtual" || k === "estagioCr" ? 1 : 0, Math.round(+el.value || 0)) : el.value;
+    commit(); return;
+  }
+  if (el.dataset.act === "prev-usar") { UI.prevUsarSemestre = el.checked; render(); }
+  if (el.dataset.act === "mapa-elet") { UI.mapaElet = el.checked; render(); }
+});
+$("#modal").addEventListener("click", ev => { if (ev.target.id === "modal") fecharModal(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("#modal").hidden) fecharModal(); });
+$("#arquivo").addEventListener("change", async ev => {
+  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+  try { toast("Lendo " + f.name + "…"); await lerArquivoAluno(f); } catch (e) { toast("Erro: " + e.message); console.error(e); }
+});
+$("#arquivoGrade").addEventListener("change", async ev => {
+  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+  try {
+    if (f.name.toLowerCase().endsWith(".json")) {
+      const raw = JSON.parse(await f.text()); const erros = validarGrade(raw);
+      if (erros.length) throw new Error(erros[0]);
+      S.gradeCustom = raw; G = construirGrade(raw); fecharModal(); commit(); return;
+    }
+    await carregarScript(XLSX_URL); fecharModal();
+    await importarGradeWb(XLSX.read(await f.arrayBuffer(), {type: "array"}));
+  } catch (e) { toast("Erro: " + e.message); console.error(e); }
+});
+
+render();
+</script>
+</body>
+</html>
